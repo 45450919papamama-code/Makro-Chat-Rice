@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makro Chat Price</title>
+<meta name="claude:search" content="A daily price board for two rice brands sold on the Makro PRO website, updated automatically every morning. Viewers compare prices of the same rice type and bag size side by side, see price per kilogram, browse each brand's list, and check which prices changed. Also called a price tracker or price comparison dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161b);--ink:light-dark(#1b2130,#eef0f4);--mut:light-dark(#5d6577,#a3aab8);--line:light-dark(#e7e9ef,#2b2f38);--soft:light-dark(#f5f6f9,#1c1f26);--red:#d7141a;--gold:light-dark(#a87700,#e2b13c);--blue:light-dark(#1f5fbf,#78a8f0);--up:light-dark(#c62828,#ff8a80);--dn:light-dark(#1b8a3e,#6fd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}
+h1,h2{line-height:1.12;margin:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--red);color:#fff;padding:34px 0 30px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;opacity:.92;margin-bottom:18px}
+.top b{font-size:16px;opacity:1}
+.hero h1{font-size:clamp(28px,4.4vw,46px);max-width:24em}
+.hero .sub{margin:10px 0 24px;font-size:17px;opacity:.92}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:rgba(255,255,255,.13);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;opacity:.85}
+.kpi strong{font-size:30px;line-height:1.2}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero"><div class="w">
+  <div class="top"><b>Makro Chat Price</b><span id="upd">กำลังโหลดราคา…</span></div>
+  <h1 id="finding">ราคาข้าวตราฉัตร vs ARO บน makro.pro</h1>
+  <p class="sub" id="subline">อัปเดตอัตโนมัติทุกเช้า</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .w{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;flex-wrap:wrap}
+.tabs button{min-height:40px;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;padding:6px 14px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pill{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;text-align:center;margin-left:4px}
+.tools{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.tools input[type=search]{font:inherit;font-size:16px;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:210px}
+.tools label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);cursor:pointer}
+.tools button{min-height:42px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;border-radius:10px;padding:6px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+@media(max-width:700px){.bar{position:static}.tools{margin-left:0;width:100%}.tools input[type=search]{flex:1;width:auto}}
+</style>
+<nav class="bar"><div class="w">
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="compare" aria-selected="true">เทียบฉัตร vs ARO</button>
+    <button role="tab" data-v="chatra">ข้าวตราฉัตร</button>
+    <button role="tab" data-v="aro">ARO</button>
+    <button role="tab" data-v="changes">ราคาเปลี่ยน <span class="pill" id="nchg">0</span></button>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="ค้นหา เช่น หอมมะลิ, 15 กก.">
+    <label><input type="checkbox" id="pallet"> รวมพาเลท</label>
+    <button id="copy">คัดลอกตาราง</button>
+  </div>
+</div></nav>
+
+<style>
+main{padding:22px 0 40px}
+.grp{margin:0 0 26px}
+.grp h2{font-size:20px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.grp h2 small{font-size:14px;color:var(--mut);font-weight:400}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) 92px;gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.size{font-weight:600;font-size:15px}
+.pair{display:grid;gap:6px}
+.ln{display:grid;grid-template-columns:48px 52px minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.th{width:52px;height:52px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;display:grid;place-items:center;font-size:22px;overflow:hidden}
+.ln .th{width:48px;height:48px;font-size:20px}
+
+td.pic{width:64px}
+.ln .who{font-size:12px;font-weight:600}
+.ln.c .who{color:var(--gold)}.ln.a .who{color:var(--blue)}
+.track{position:relative;height:26px;background:var(--soft);border-radius:6px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;opacity:.32}
+.c .fill{background:var(--gold)}.a .fill{background:var(--blue)}
+.track span{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--ink);font-size:13px;white-space:nowrap}
+.track a{color:inherit;text-decoration:none}
+.none{font-size:13px;color:var(--mut);padding-left:2px}
+.gap{text-align:right;font-weight:700;font-size:15px}
+.gap small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.nm{font-size:12px;color:var(--mut);margin-top:2px}
+@media(max-width:600px){.ln{grid-template-columns:44px 36px minmax(0,1fr)}.ln .th{width:44px;height:44px}.row{grid-template-columns:52px minmax(0,1fr);}.gap{grid-column:2;text-align:left}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
+.p{font-weight:700;color:var(--red)}
+.s{font-size:12px;color:var(--mut)}
+.tag{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.spark{display:block;width:70px;height:22px}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:16px;margin-top:10px;display:grid;gap:6px}
+@media(max-width:600px){table{font-size:14px}.hide-m{display:none}}
+</style>
+<style>
+.cards{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px}
+.pc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.pc-img .th{width:96px;height:96px;font-size:36px}
+.pc h3{margin:0;font-size:19px;line-height:1.3;font-weight:700}
+.pc h3 a{color:inherit;text-decoration:none}.pc h3 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;font-size:14px;color:var(--mut);margin:8px 0 12px}
+.meta u{color:var(--ink)}.meta i{display:inline-block;width:1px;height:14px;background:var(--line);margin:0 10px}
+.pc-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pc-side{font-size:13px;color:var(--mut)}.pc-side b{font-size:16px;color:var(--ink)}
+.bd{display:inline-flex;align-items:stretch;border-radius:8px;overflow:hidden;color:#fff;text-decoration:none;vertical-align:middle}
+.bd-main{background:#e31b23;padding:6px 14px 5px 12px;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.bd-main b{font-size:24px;font-weight:700}.bd-main b small{font-size:15px;margin-right:1px}
+.bd-main s{font-size:13px;opacity:.85}
+.bd-tail{background:#a50e14;padding:6px 12px 6px 18px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;line-height:1.25;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);margin-left:-8px}
+.bd-tail em{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap}.bd-tail strong{font-size:15px}
+.bd.sm .bd-main{padding:4px 10px 3px 9px}.bd.sm .bd-main b{font-size:17px}.bd.sm .bd-main s{font-size:11px}
+.bd.sm .bd-tail{padding:4px 9px 4px 15px}.bd.sm .bd-tail em{font-size:11px}.bd.sm .bd-tail strong{font-size:13px}
+.tiers{margin-top:14px}.tiers p{margin:0 0 8px;font-size:15px;padding-left:4px}
+.tt{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tc{display:flex;flex-direction:column;text-align:center;border-left:1px solid var(--line)}.tc:first-child{border-left:0}
+.tc span{font-size:13px;font-weight:600;padding:4px 2px}
+.tc b{font-size:20px;padding:10px 2px;background:var(--bg)}
+.t0 span,.strip .t0{background:#ffd400;color:#1b2130}.t1 span,.strip .t1{background:#e31b23;color:#fff}.t2 span,.strip .t2{background:#ffa800;color:#1b2130}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;font-size:15px}
+.calc input{width:76px;min-height:40px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.calc span{color:var(--mut)}.calc b{color:var(--ink)}.calc b.p{color:var(--red)}
+.lnrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lnrow a{text-decoration:none}
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.strip span{font-size:11px;padding:1px 7px;border-radius:5px;white-space:nowrap}
+@media(max-width:600px){.pc{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px}.pc-img .th{width:64px;height:64px}.pc h3{font-size:16px}.tc b{font-size:16px}}
+</style>
+<main><div class="w">
+  <div id="view"><div class="empty">กำลังโหลดราคา…</div></div>
+  <div class="note">
+    <div>ราคาออนไลน์ makro.pro สาขาหาดใหญ่ (รหัสไปรษณีย์ 90110) · ราคาหลักตรงกับราคาตัวใหญ่บนหน้าเว็บ makro — ถ้าสินค้ามีราคาขั้นบันได จะบอกไว้ใต้สินค้าว่าเป็นราคาเมื่อซื้อกี่ถุง และราคาซื้อ 1 ถุงเท่าไร · ระบบดึงราคาเองทุกเช้า ไม่ต้องกดอะไร</div>
+    <div>▲▼ = ราคาเปลี่ยนจากวันก่อนหน้า · ส่วนต่าง = ราคาฉัตรตัวถูกสุด ลบ ARO ตัวถูกสุดในประเภทและขนาดเดียวกัน (บวก = ฉัตรแพงกว่า)</div>
+  </div>
+</div></main>
+
+<script src="data.js" onerror="this.remove()"></script>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const f = (n, d = 0) => n == null ? "-" : Number(n).toLocaleString("th-TH", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const b = (n) => f(n, n % 1 ? 2 : 0);
+  const kg = (s) => f(s, s % 1 ? 1 : 0) + " กก.";
+  const dTH = (d) => new Date(d.length > 10 ? d : d + "T12:00:00+07:00").toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+  let D = null, view = "compare";
+  const ranges = (p) => {
+    const t = p.tiers || [];
+    if (!t.length) return [["1+", p.single ?? p.price]];
+    const out = [];
+    if (t[0][0] > 1) out.push([t[0][0] > 2 ? `1 - ${t[0][0] - 1}` : "1", p.single ?? p.price]);
+    t.forEach(([q, v], i) => out.push([t[i + 1] ? `${q} - ${t[i + 1][0] - 1}` : `${q}+`, v]));
+    return out;
+  };
+  const badge = (p, small) => {
+    const t = p.tiers || [], off = p.orig > p.price ? Math.floor((1 - p.price / p.orig) * 100 + 1e-9) : 0;
+    const tail = t.length || off ? `<span class="bd-tail">${t.length ? `<em>${t[1] ? `${t[0][0]} - ${t[1][0] - 1}` : `${t[0][0]}+`} ถุง</em>` : ""}${off ? `<strong>-${off}%</strong>` : ""}</span>` : "";
+    return `<span class="bd${small ? " sm" : ""}"><span class="bd-main"><b><small>฿</small>${b(p.price)}</b>${p.orig > p.price ? `<s>฿${b(p.orig)}</s>` : ""}</span>${tail}</span>`;
+  };
+  const unitAt = (p, q) => {
+    let u = p.single ?? p.price;
+    for (const [tq, tv] of p.tiers || []) if (q >= tq) u = tv;
+    return u;
+  };
+  const calcText = (p, q) => {
+    q = Math.max(1, Math.floor(+q || 1));
+    const u = unitAt(p, q), save = q * ((p.single ?? p.price) - u);
+    return `ถุงละ <b>฿${f(u, 2)}</b> · รวม <b class="p">฿${f(q * u, 2)}</b>${save > 0 ? ` <span class="dn">ประหยัด ฿${f(save, 2)}</span>` : ""}`;
+  };
+  const tierTable = (p) => {
+    const r = ranges(p);
+    return `<div class="tiers"><p>${(p.tiers || []).length ? "ซื้อมาก ถูกมาก!" : "ราคาต่อถุง"}</p><div class="tt" style="grid-template-columns:repeat(${r.length},minmax(0,1fr))">${r.map(([q, v], i) =>
+      `<div class="tc t${Math.min(i, 2)}"><span>${q} ถุง</span><b>฿ ${b(v)}</b></div>`).join("")}</div>
+      <label class="calc">สั่ง <input type="number" inputmode="numeric" min="1" value="1" data-calc="${esc(p.id)}" aria-label="จำนวนถุงที่สั่ง"> ถุง <span id="cr-${esc(p.id)}">${calcText(p, 1)}</span></label></div>`;
+  };
+  const tierStrip = (p) => {
+    const r = ranges(p);
+    return `<div class="strip">${r.map(([q, v], i) => `<span class="t${Math.min(i, 2)}">${q} ถุง <b>฿${b(v)}</b></span>`).join("")}</div>`;
+  };
+  const pic = (p) => `<img class="th" loading="lazy" src="img/${encodeURIComponent(p.id)}.jpg" alt="" onerror="this.outerHTML='<span class=&quot;th&quot;>🍚</span>'">`;
+
+  const prev = (p) => { const h = D.history[p.id] || []; return h.length > 1 && h.at(-1)[1] === p.price ? h.at(-2)[1] : null; };
+  const since = (p) => (D.history[p.id] || []).at(-1)?.[0];
+  const list = () => {
+    const q = $("#q").value.trim().toLowerCase(), pal = $("#pallet").checked;
+    return D.products.filter((p) => (pal || !p.pallet) && (!q || (p.t + " " + p.type).toLowerCase().includes(q)));
+  };
+  const delta = (p) => { const o = prev(p); if (o == null) return ""; const d = p.price - o; return `<span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"}${b(Math.abs(d))}</span>`; };
+
+  function pairs() {
+    const ps = list().filter((p) => p.size), out = [];
+    const types = [...new Set(ps.map((p) => p.type))];
+    for (const ty of types) {
+      const at = ps.filter((p) => p.type === ty);
+      for (const s of [...new Set(at.map((p) => p.size))].sort((x, y) => x - y)) {
+        const c = at.filter((p) => p.size === s && p.k === "chatra").sort((x, y) => x.price - y.price);
+        const a = at.filter((p) => p.size === s && p.k === "aro").sort((x, y) => x.price - y.price);
+        out.push({ ty, s, c, a });
+      }
+    }
+    return out;
+  }
+
+  function header() {
+    const ok = D.products.filter((p) => !p.pallet);
+    const both = pairs().filter((r) => r.c.length && r.a.length);
+    const pct = both.length ? both.reduce((t, r) => t + (r.c[0].price - r.a[0].price) / r.a[0].price, 0) / both.length * 100 : null;
+    const changed = D.products.filter((p) => prev(p) != null && since(p) === D.updated_at.slice(0, 10)).length;
+    $("#upd").textContent = (D.store ? D.store + " · " : "") + "อัปเดตล่าสุด " + new Date(D.updated_at).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    $("#finding").textContent = pct == null ? "ราคาข้าวตราฉัตร vs ARO บน makro.pro"
+      : `ข้าวตราฉัตร${pct >= 0 ? "แพงกว่า" : "ถูกกว่า"} ARO เฉลี่ย ${f(Math.abs(pct), 0)}% เมื่อเทียบขนาดเดียวกัน`;
+    $("#subline").textContent = `เทียบได้ ${both.length} คู่ (ประเภทข้าว + ขนาดถุงเดียวกัน) · ราคาตามหน้าเว็บ makro สาขาหาดใหญ่ อัปเดตเองทุกเช้า`;
+    const avg = (k) => { const x = ok.filter((p) => p.k === k && p.size); return x.length ? x.reduce((t, p) => t + p.price / p.size, 0) / x.length : null; };
+    $("#kpis").innerHTML = [
+      ["ข้าวตราฉัตร", D.products.filter((p) => p.k === "chatra").length + " SKU"],
+      ["ARO", D.products.filter((p) => p.k === "aro").length + " SKU"],
+      ["ฉัตร เฉลี่ย / ARO เฉลี่ย", `${f(avg("chatra"), 0)} / ${f(avg("aro"), 0)} ฿/กก.`],
+      ["ราคาเปลี่ยนวันนี้", changed + " รายการ"],
+    ].map(([l, v]) => `<div class="kpi"><span>${l}</span><strong>${v}</strong></div>`).join("");
+    $("#nchg").textContent = D.products.filter((p) => prev(p) != null).length;
+  }
+
+  function compare() {
+    const rows = pairs();
+    if (!rows.length) return `<div class="empty">ไม่พบสินค้า</div>`;
+    const max = Math.max(...rows.flatMap((r) => [...r.c, ...r.a].map((p) => p.price)));
+    const order = [...new Set(rows.map((r) => r.ty))].sort((x, y) => {
+      const bx = rows.some((r) => r.ty === x && r.c.length && r.a.length), by = rows.some((r) => r.ty === y && r.c.length && r.a.length);
+      return by - bx || x.localeCompare(y, "th");
+    });
+    const line = (cls, who, l) => l.length ? l.map((p) => `<div class="ln ${cls}">${pic(p)}<span class="who">${who}</span><div>
+        <div class="lnrow"><a href="${esc(p.url)}" target="_blank" rel="noopener">${badge(p, true)}</a><span class="s">${f(p.price / p.size, 1)} ฿/กก. ${delta(p)}</span></div>
+        <div class="nm">${esc(p.t)}</div>${tierStrip(p)}</div></div>`).join("")
+      : `<div class="ln ${cls}"><span></span><span class="who">${who}</span><span class="none" style="grid-column:auto">ไม่มีขนาดนี้</span></div>`;
+    return order.map((ty) => {
+      const rs = rows.filter((r) => r.ty === ty);
+      return `<section class="grp"><h2>${esc(ty)} <small>${rs.length} ขนาด</small></h2>${rs.map((r) => {
+        let g = "";
+        if (r.c.length && r.a.length) { const d = r.c[0].price - r.a[0].price; g = `<span class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${d > 0 ? "+" : ""}${b(d)} ฿<small>${d > 0 ? "+" : ""}${f(d / r.a[0].price * 100, 1)}%</small></span>`; }
+        return `<div class="row"><div class="size">${kg(r.s)}</div><div class="pair">${line("c", "ฉัตร", r.c)}${line("a", "ARO", r.a)}</div><div class="gap">${g}</div></div>`;
+      }).join("")}</section>`;
+    }).join("");
+  }
+
+  function spark(p) {
+    const h = (D.history[p.id] || []).map((x) => x[1]);
+    if (h.length < 2) return "";
+    const lo = Math.min(...h), hi = Math.max(...h), W = 70, H = 22;
+    const pts = h.map((v, i) => `${(i / (h.length - 1)) * W},${H - 3 - ((v - lo) / (hi - lo || 1)) * (H - 6)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  function brand(k) {
+    const l = list().filter((p) => p.k === k).sort((x, y) => x.type.localeCompare(y.type, "th") || (x.size || 0) - (y.size || 0));
+    if (!l.length) return `<div class="empty">ไม่พบสินค้า</div>`;
+    return `<div class="cards">${l.map((p) => `<article class="pc">
+      <div class="pc-img">${pic(p)}</div>
+      <div class="pc-body">
+        <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a></h3>
+        <div class="meta"><u>${esc(p.brand || (p.k === "chatra" ? "ROYAL UMBRELLA" : "ARO"))}</u><i></i>1 ถุง<i></i>฿ ${f(p.single ?? p.price, 2)} ต่อถุง${p.code ? `<i></i>Code : ${esc(p.code)}` : ""}</div>
+        <div class="pc-row">${badge(p)}<div class="pc-side">${p.size ? `<b>${f(p.price / p.size, 2)}</b> ฿/กก.` : ""}<div>${delta(p)} ${spark(p)}</div>
+          ${p.stock ? "" : '<div class="up">สินค้าหมด</div>'}${p.seen !== D.updated_at.slice(0, 10) ? '<div class="s">ไม่พบในรอบล่าสุด</div>' : ""}</div></div>
+        ${tierTable(p)}
+      </div></article>`).join("")}</div>`;
+  }
+
+
+  function changes() {
+    const l = D.products.filter((p) => prev(p) != null).sort((x, y) => since(y).localeCompare(since(x)));
+    if (!l.length) return `<div class="empty">ยังไม่มีราคาเปลี่ยน — ระบบเริ่มเก็บประวัติตั้งแต่ ${dTH(Object.values(D.history)[0]?.[0]?.[0] || D.updated_at)} และจะแสดงที่นี่เมื่อราคาขึ้นหรือลง</div>`;
+    return `<div class="scroll"><table><thead><tr><th>สินค้า</th><th class="n">เดิม</th><th class="n">ใหม่</th><th class="n">เปลี่ยน</th><th>วันที่</th></tr></thead><tbody>${l.map((p) => {
+      const o = prev(p), d = p.price - o;
+      return `<tr><td>${esc(p.t)}</td><td class="n">฿${b(o)}</td><td class="n"><b>฿${b(p.price)}</b></td><td class="n ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ "}${b(d)} (${f(d / o * 100, 1)}%)</td><td>${dTH(since(p))}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+
+  function render() {
+    if (!D) return;
+    header();
+    $("#view").innerHTML = view === "compare" ? compare() : view === "changes" ? changes() : brand(view);
+  }
+
+  function rowsForCopy() {
+    return [["แบรนด์", "สินค้า", "ประเภท", "ขนาด (กก.)", "ราคา", "บาท/กก.", "ราคาก่อนหน้า", "ลิงก์"],
+      ...list().map((p) => [p.k === "chatra" ? "ตราฉัตร" : "ARO", p.t, p.type, p.size ?? "", p.price, p.size ? (p.price / p.size).toFixed(2) : "", prev(p) ?? "", p.url])];
+  }
+
+  function setView(v) {
+    view = ["compare", "chatra", "aro", "changes"].includes(v) ? v : "compare";
+    document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x.dataset.v === view));
+    render();
+  }
+  $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (t) { history.replaceState(null, "", "#" + t.dataset.v); setView(t.dataset.v); } });
+  addEventListener("hashchange", () => setView(location.hash.slice(1)));
+  $("#q").addEventListener("input", render);
+  $("#view").addEventListener("input", (e) => {
+    const id = e.target.dataset?.calc; if (!id) return;
+    const p = D.products.find((x) => x.id === id), out = document.getElementById("cr-" + id);
+    if (p && out) out.innerHTML = calcText(p, e.target.value);
+  });
+  $("#pallet").addEventListener("change", render);
+  $("#copy").addEventListener("click", async () => {
+    const btn = $("#copy");
+    try { await navigator.clipboard.writeText(rowsForCopy().map((r) => r.join("\t")).join("\n")); btn.textContent = "คัดลอกแล้ว ✓ วางใน Excel ได้"; }
+    catch { btn.textContent = "คัดลอกไม่ได้"; }
+    setTimeout(() => (btn.textContent = "คัดลอกตาราง"), 2500);
+  });
+
+  (window.MAKRO_DATA ? Promise.resolve(window.MAKRO_DATA) : fetch("data.json?v=" + Date.now()).then((r) => r.json())).then((d) => { D = d; setView(location.hash.slice(1)); })
+    .catch(() => ($("#view").innerHTML = `<div class="empty">โหลดข้อมูลราคาไม่ได้ ลองรีเฟรชหน้าอีกครั้ง</div>`));
+}
+</script>
+</body>
+</html>
