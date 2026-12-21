@@ -189,6 +189,14 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
 .calc span{color:var(--mut)}.calc b{color:var(--ink)}.calc b.p{color:var(--red)}
 .lnrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .lnrow a{text-decoration:none}
+.chg-help{font-size:14px;color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 14px;margin:16px 0 4px}
+.chg{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--line)}
+.chg>.th{width:130px;height:130px;font-size:52px;padding:4px}
+.chg-t{font-weight:600;font-size:17px;color:var(--ink);text-decoration:none}.chg-t:hover{text-decoration:underline}
+.ct{margin-top:8px;font-size:14px;min-width:420px}.ct th{font-weight:500;color:var(--mut);vertical-align:bottom}.ct th small,.ct td small{display:block;font-size:11px;color:var(--mut);font-weight:400}.ct td small{display:inline;margin-left:2px}
+.ct tr.hl td{background:light-dark(#fff6e0,#2c2616)}
+.chg-note{margin-top:8px;font-size:14px;background:light-dark(#fff3f3,#2a1b1c);border-radius:10px;padding:8px 12px}
+@media(max-width:600px){.chg{grid-template-columns:84px minmax(0,1fr);gap:12px}.chg>.th{width:84px;height:84px;font-size:36px}}
 .strip{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .strip span{font-size:11px;padding:1px 7px;border-radius:5px;white-space:nowrap}
 @media(max-width:600px){.pc{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}.pc-img{display:flex;justify-content:center}.pc-img .th{width:200px;height:200px}.pc h3{font-size:16px}.tc b{font-size:16px}}
@@ -277,8 +285,37 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
   };
   const pic = (p) => `<img class="th" loading="lazy" src="img/${encodeURIComponent(p.id)}.jpg" alt="" onerror="this.outerHTML='<span class=&quot;th&quot;>🍚</span>'">`;
 
-  const prev = (p) => { const h = D.history[p.id] || []; if (h.length && h.at(-1)[1] !== p.price) return h.at(-1)[1]; return h.length > 1 ? h.at(-2)[1] : null; };
-  const since = (p) => { const h = D.history[p.id] || []; return h.length && h.at(-1)[1] !== p.price ? LIVE_DAY : h.at(-1)?.[0]; };
+  // ---- ราคาเปลี่ยน: เทียบ "ทุกจำนวนถุง" (ราคา 1 ถุง + ราคาส่ง) ระหว่างราคาก่อนหน้า กับราคาตอนนี้ ----
+  const snap = (p) => ({ price: p.price, single: p.single ?? p.price, tiers: p.tiers || [] });
+  const sameSnap = (a, c) => a.single === c.single && JSON.stringify(a.tiers) === JSON.stringify(c.tiers);
+  const uAt = (s, q) => { let u = s.single; for (const [tq, tv] of s.tiers || []) if (q >= tq) u = tv; return u; };
+  const tTH = (iso) => iso && iso.length > 10 ? new Date(iso).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }) + " น." : "";
+  function base(p) {
+    const now = snap(p);
+    if (p._saved && !sameSnap(p._saved, now)) return { ...p._saved, lbl: `ราคาที่บันทึกไว้ ${dTH(p._saved.at)} ${tTH(p._saved.at)}`, day: LIVE_DAY || p._saved.at.slice(0, 10), nowLbl: liveAt ? `ราคาสด ${dTH(LIVE_DAY)} ${tTH(liveAt.toISOString())}` : "ตอนนี้" };
+    const h = D.history[p.id] || [];
+    if (h.length > 1) { const e = h.at(-2), n = h.at(-1);
+      return { price: e[1], single: e[2] ?? null, tiers: e[3] ?? null, lbl: `ราคาวันที่ ${dTH(e[0])}`, day: n[0], nowLbl: `ราคาวันที่ ${dTH(n[0])}` }; }
+    return null;
+  }
+  const prev = (p) => base(p)?.price ?? null;
+  const since = (p) => base(p)?.day || "";
+  function chgRows(p) {
+    const o = base(p), n = snap(p);
+    if (!o) return [];
+    if (o.single == null) return [["ราคาหน้าการ์ด", o.price, n.price]];
+    const pts = [...new Set([1, ...o.tiers.map((t) => t[0]), ...n.tiers.map((t) => t[0])])].sort((a, c) => a - c);
+    return pts.map((a, i) => { const nx = pts[i + 1]; return [nx ? (nx - 1 > a ? `${a} - ${nx - 1} ถุง` : `${a} ถุง`) : `${a}+ ถุง`, uAt(o, a), uAt(n, a)]; });
+  }
+  const dTxt = (d, o) => d ? `<span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ "}${b(d)} (${f(d / o * 100, 1)}%)</span>` : `<span class="s">เท่าเดิม</span>`;
+  function chgNote(p) {
+    const o = base(p), n = snap(p);
+    if (!o || o.tiers == null) return "";
+    if (o.tiers.length && !n.tiers.length) return `📌 ราคาส่ง (ซื้อหลายถุงลดราคา) <b>หมดแล้ว</b> — ตอนนี้ซื้อกี่ถุงก็ถุงละ ฿${b(n.single)}`;
+    if (!o.tiers.length && n.tiers.length) return `📌 <b>มีราคาส่งใหม่</b> — ซื้อ ${n.tiers[0][0]} ถุงขึ้นไปได้ถุงละ ฿${b(n.tiers[0][1])}`;
+    if (JSON.stringify(o.tiers.map((t) => t[0])) !== JSON.stringify(n.tiers.map((t) => t[0]))) return "📌 จำนวนถุงที่ได้ราคาส่งเปลี่ยนไป";
+    return "";
+  }
   let LIVE_DAY = "", liveAt = null, liveErr = false;
   const list = () => {
     const q = $("#q").value.trim().toLowerCase(), pal = $("#pallet").checked;
@@ -367,10 +404,14 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
   function changes() {
     const l = D.products.filter((p) => prev(p) != null).sort((x, y) => since(y).localeCompare(since(x)));
     if (!l.length) return `<div class="empty">ยังไม่มีราคาเปลี่ยน — ระบบเริ่มเก็บประวัติตั้งแต่ ${dTH(Object.values(D.history)[0]?.[0]?.[0] || D.updated_at)} และจะแสดงที่นี่เมื่อราคาขึ้นหรือลง</div>`;
-    return `<div class="scroll"><table><thead><tr><th>สินค้า</th><th class="n">เดิม</th><th class="n">ใหม่</th><th class="n">เปลี่ยน</th><th>วันที่</th></tr></thead><tbody>${l.map((p) => {
-      const o = prev(p), d = p.price - o;
-      return `<tr><td>${esc(p.t)}</td><td class="n">฿${b(o)}</td><td class="n"><b>฿${b(p.price)}</b></td><td class="n ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ +" : "▼ "}${b(d)} (${f(d / o * 100, 1)}%)</td><td>${dTH(since(p))}</td></tr>`;
-    }).join("")}</tbody></table></div>`;
+    return `<p class="chg-help">ทุกราคาเป็น <b>ราคาต่อ 1 ถุง (รวม VAT)</b> แยกตามจำนวนถุงที่ซื้อ เหมือนป้ายราคาบน makro · <b>ก่อน</b> = ราคาที่ระบบบันทึกไว้ล่าสุด (บันทึกอัตโนมัติทุกเช้า 06:47 น.) · <b>ตอนนี้</b> = ราคาล่าสุด · แถวที่ไฮไลต์คือจำนวนที่ราคาเปลี่ยน</p>` + l.map((p) => {
+      const o = base(p), rows = chgRows(p), note = chgNote(p);
+      return `<div class="chg">${pic(p)}<div><a class="chg-t" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+        <div class="s">${p.k === "chatra" ? "ตราฉัตร" : "ARO"} · Code ${esc(p.code || "-")} · เปลี่ยนเมื่อ ${dTH(since(p))}</div>
+        <div class="scroll"><table class="ct"><thead><tr><th>ซื้อ</th><th class="n">ก่อน<small>${esc(o.lbl)}</small></th><th class="n">ตอนนี้<small>${esc(o.nowLbl)}</small></th><th class="n">เปลี่ยน</th></tr></thead><tbody>${rows.map(([lb, a, c]) =>
+          `<tr${a !== c ? ' class="hl"' : ""}><td>${lb}</td><td class="n">฿${b(a)}<small>/ถุง</small></td><td class="n"><b>฿${b(c)}</b><small>/ถุง</small></td><td class="n">${dTxt(c - a, a)}</td></tr>`).join("")}</tbody></table></div>
+        ${note ? `<div class="chg-note">${note}</div>` : ""}</div></div>`;
+    }).join("");
   }
 
   function render() {
@@ -446,7 +487,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     if (/เปลี่ยน|ขึ้นราคา|ลดราคา|ราคาขึ้น|ราคาลง/.test(q)) {
       const l = D.products.filter((p) => prev(p) != null && (!o.brand || p.k === o.brand));
       if (!l.length) return aiSay(`ราคานิ่งสนิทเลย ${who()} 😌 ยังไม่มีตัวไหนขยับจากรอบที่แล้ว (${when}) ชิล ๆ ไปก่อนน้า`);
-      return aiSay(`โอ้โห มีขยับด้วย 👀 ราคาเปลี่ยน ${l.length} ตัวจ้า:` + l.map((p) => { const d = p.price - prev(p); return aiItem(p, `<div class="s ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ ขึ้น" : "▼ ลง"} ${b(Math.abs(d))} บาท (จาก ฿${b(prev(p))})</div>`); }).join(""));
+      return aiSay(`โอ้โห มีขยับด้วย 👀 ราคาเปลี่ยน ${l.length} ตัวจ้า:` + l.map((p) => aiItem(p, `<div class="s">${chgRows(p).filter(([, a, c]) => a !== c).map(([lb, a, c]) => `ซื้อ ${lb}: ฿${b(a)} → <b>฿${b(c)}</b>/ถุง ${dTxt(c - a, a)}`).join("<br>")}${chgNote(p) ? "<br>" + chgNote(p) : ""}</div>`)).join(""));
     }
     if (/หมด|สต็อก|stock|ของมี/.test(q)) {
       const l = aiFind(o).filter((p) => !p.stock);
@@ -546,7 +587,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
       : "ใช้ราคาที่บันทึกไว้ (ดึงราคาสดไม่ได้)";
   }
   (window.MAKRO_DATA ? Promise.resolve(window.MAKRO_DATA) : fetch("data.json?v=" + Date.now()).then((r) => r.json())).then((d) => {
-    D = d; setView(location.hash.slice(1)); live(); setInterval(live, 5 * 60 * 1000);
+    D = d; D.products.forEach((p) => (p._saved = { ...snap(p), at: D.updated_at })); setView(location.hash.slice(1)); live(); setInterval(live, 5 * 60 * 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && liveAt && Date.now() - liveAt > 60000) live(); });
   })
     .catch(() => ($("#view").innerHTML = `<div class="empty">โหลดข้อมูลราคาไม่ได้ ลองรีเฟรชหน้าอีกครั้ง</div>`));

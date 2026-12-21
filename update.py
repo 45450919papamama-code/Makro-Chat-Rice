@@ -129,14 +129,16 @@ def merge(items, data_path):
     for r in items:
         r["seen"] = today
         h = hist.get(r["id"], [])
+        e = [today, r["price"], r.get("single", r["price"]), r.get("tiers") or []]
+        same = lambda a, c: (a[2:4] == c[2:4]) if len(a) >= 4 and len(c) >= 4 else a[1] == c[1]
         if h and h[-1][0] == today:
-            h[-1][1] = r["price"]
-            if len(h) > 1 and h[-2][1] == r["price"]:
+            h[-1] = e
+            if len(h) > 1 and same(h[-2], e):
                 h.pop()
-        elif not h or h[-1][1] != r["price"]:
+        elif not h or not same(h[-1], e):
             if h:
                 changes.append({"t": r["t"], "k": r["k"], "old": h[-1][1], "new": r["price"]})
-            h.append([today, r["price"]])
+            h.append(e)
         hist[r["id"]] = h
         prods[r["id"]] = r
     data.update(updated_at=now.isoformat(timespec="minutes"), source=SOURCE, store="สาขาหาดใหญ่ · รหัสไปรษณีย์ 90110",
