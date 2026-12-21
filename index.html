@@ -35,8 +35,8 @@ h1,h2{line-height:1.12;margin:0}
 .who-g button{font:600 17px/1.2 "IBM Plex Sans Thai",sans-serif;border:2px solid #eceef3;background:#fafbfc;color:#1b2130;border-radius:16px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
 .who-g button:hover,.who-g button:focus-visible{border-color:#d7141a;background:#fff3f3;transform:translateY(-2px)}
 .who-g button.last{border-color:#d7141a}
-.who-g i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:400 22px Sriracha,cursive;color:#fff}
-@media(max-height:860px){.hand{font-size:clamp(44px,8vw,84px)}.who{margin-top:18px;padding:18px}.who-g button{padding:10px 8px}.who-g i{width:38px;height:38px;font-size:18px}}
+.who-g i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 17px "IBM Plex Sans Thai",sans-serif;letter-spacing:.5px;color:#fff}
+@media(max-height:860px){.hand{font-size:clamp(44px,8vw,84px)}.who{margin-top:18px;padding:18px}.who-g button{padding:10px 8px}.who-g i{width:38px;height:38px;font-size:15px}}
 .who small{display:block;margin-top:12px;color:#8a91a0;font-size:13px}
 .me-chip{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:20px;padding:3px 12px;cursor:pointer;min-height:30px;margin-left:6px}
 .top b{font-family:"Dancing Script",cursive;font-size:26px!important;line-height:1}
@@ -54,11 +54,11 @@ h1,h2{line-height:1.12;margin:0}
 </div>
 <script>
 (() => {
-  const PEOPLE = [["หมิงหมิง", "#e85d8a"], ["โมมิ", "#f59f0b"], ["มาเบล", "#7c5cd6"], ["พี่บิ๊ก", "#1e88e5"]];
+  const PEOPLE = [["หมิงหมิง", "#e85d8a", "MG"], ["โมมิ", "#f59f0b", "MM"], ["มาเบล", "#7c5cd6", "MB"], ["พี่บิ๊ก", "#1e88e5", "BG"]];
   let last = null; try { last = localStorage.getItem("mcp-user"); } catch {}
   window.MCP_USER = last;
   const g = document.getElementById("who-g"), intro = document.getElementById("intro");
-  g.innerHTML = PEOPLE.map(([n, c]) => `<button type="button" data-n="${n}"${n === last ? ' class="last"' : ""}><i style="background:${c}">${n.replace(/^พี่/, "").replace(/^[เแโใไ]/, "")[0]}</i>${n}</button>`).join("");
+  g.innerHTML = PEOPLE.map(([n, c, ab]) => `<button type="button" data-n="${n}"${n === last ? ' class="last"' : ""}><i style="background:${c}">${ab}</i>${n}</button>`).join("");
   g.addEventListener("click", (e) => {
     const t = e.target.closest("button"); if (!t) return;
     window.MCP_USER = t.dataset.n;
