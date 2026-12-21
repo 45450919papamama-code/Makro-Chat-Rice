@@ -23,6 +23,9 @@ h1,h2{line-height:1.12;margin:0}
 .hero{background:var(--red);color:#fff;padding:34px 0 30px}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;opacity:.92;margin-bottom:18px}
 .top b{font-size:16px;opacity:1}
+.live{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:20px;padding:3px 12px;cursor:pointer;min-height:30px}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffd54f;margin-right:6px;vertical-align:middle}
+.live.on::before{background:#69f0ae;box-shadow:0 0 0 3px rgba(105,240,174,.3)}.live.off::before{background:#bbb}
 .hero h1{font-size:clamp(28px,4.4vw,46px);max-width:24em}
 .hero .sub{margin:10px 0 24px;font-size:17px;opacity:.92}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -32,7 +35,7 @@ h1,h2{line-height:1.12;margin:0}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="hero"><div class="w">
-  <div class="top"><b>Makro Chat Price</b><span id="upd">กำลังโหลดราคา…</span></div>
+  <div class="top"><b>Makro Chat Price</b><span><span id="upd">กำลังโหลดราคา…</span> · <button id="livest" class="live" type="button" title="กดเพื่อดึงราคาสดอีกครั้ง">กำลังดึงราคาสด…</button></span></div>
   <h1 id="finding">ราคาข้าวตราฉัตร vs ARO บน makro.pro</h1>
   <p class="sub" id="subline">อัปเดตอัตโนมัติทุกเช้า</p>
   <div class="kpis" id="kpis"></div>
@@ -141,7 +144,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
 <main><div class="w">
   <div id="view"><div class="empty">กำลังโหลดราคา…</div></div>
   <div class="note">
-    <div>ราคาออนไลน์ makro.pro สาขาหาดใหญ่ (รหัสไปรษณีย์ 90110) · ราคาหลักตรงกับราคาตัวใหญ่บนหน้าเว็บ makro — ถ้าสินค้ามีราคาขั้นบันได จะบอกไว้ใต้สินค้าว่าเป็นราคาเมื่อซื้อกี่ถุง และราคาซื้อ 1 ถุงเท่าไร · ระบบดึงราคาเองทุกเช้า ไม่ต้องกดอะไร</div>
+    <div>ราคาออนไลน์ makro.pro สาขาหาดใหญ่ (รหัสไปรษณีย์ 90110) · ราคาหลักตรงกับราคาตัวใหญ่บนหน้าเว็บ makro — ถ้าสินค้ามีราคาขั้นบันได จะบอกไว้ใต้สินค้าว่าเป็นราคาเมื่อซื้อกี่ถุง และราคาซื้อ 1 ถุงเท่าไร · ราคาสดดึงจาก makro ทุกครั้งที่เปิดหน้าและทุก 5 นาที (กดปุ่มราคาสดด้านบนเพื่อดึงใหม่ได้) · สินค้าใหม่และประวัติราคาบันทึกอัตโนมัติทุกเช้า</div>
     <div>▲▼ = ราคาเปลี่ยนจากวันก่อนหน้า · ส่วนต่าง = ราคาฉัตรตัวถูกสุด ลบ ARO ตัวถูกสุดในประเภทและขนาดเดียวกัน (บวก = ฉัตรแพงกว่า)</div>
   </div>
 </div></main>
@@ -191,8 +194,9 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
   };
   const pic = (p) => `<img class="th" loading="lazy" src="img/${encodeURIComponent(p.id)}.jpg" alt="" onerror="this.outerHTML='<span class=&quot;th&quot;>🍚</span>'">`;
 
-  const prev = (p) => { const h = D.history[p.id] || []; return h.length > 1 && h.at(-1)[1] === p.price ? h.at(-2)[1] : null; };
-  const since = (p) => (D.history[p.id] || []).at(-1)?.[0];
+  const prev = (p) => { const h = D.history[p.id] || []; if (h.length && h.at(-1)[1] !== p.price) return h.at(-1)[1]; return h.length > 1 ? h.at(-2)[1] : null; };
+  const since = (p) => { const h = D.history[p.id] || []; return h.length && h.at(-1)[1] !== p.price ? LIVE_DAY : h.at(-1)?.[0]; };
+  let LIVE_DAY = "", liveAt = null, liveErr = false;
   const list = () => {
     const q = $("#q").value.trim().toLowerCase(), pal = $("#pallet").checked;
     return D.products.filter((p) => (pal || !p.pallet) && (!q || (p.t + " " + p.type).toLowerCase().includes(q)));
@@ -217,11 +221,11 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     const ok = D.products.filter((p) => !p.pallet);
     const both = pairs().filter((r) => r.c.length && r.a.length);
     const pct = both.length ? both.reduce((t, r) => t + (r.c[0].price - r.a[0].price) / r.a[0].price, 0) / both.length * 100 : null;
-    const changed = D.products.filter((p) => prev(p) != null && since(p) === D.updated_at.slice(0, 10)).length;
-    $("#upd").textContent = (D.store ? D.store + " · " : "") + "อัปเดตล่าสุด " + new Date(D.updated_at).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const changed = D.products.filter((p) => prev(p) != null && since(p) === (LIVE_DAY || D.updated_at.slice(0, 10))).length;
+    $("#upd").textContent = D.store || "สาขาหาดใหญ่ · รหัสไปรษณีย์ 90110";
     $("#finding").textContent = pct == null ? "ราคาข้าวตราฉัตร vs ARO บน makro.pro"
       : `ข้าวตราฉัตร${pct >= 0 ? "แพงกว่า" : "ถูกกว่า"} ARO เฉลี่ย ${f(Math.abs(pct), 0)}% เมื่อเทียบขนาดเดียวกัน`;
-    $("#subline").textContent = `เทียบได้ ${both.length} คู่ (ประเภทข้าว + ขนาดถุงเดียวกัน) · ราคาตามหน้าเว็บ makro สาขาหาดใหญ่ อัปเดตเองทุกเช้า`;
+    $("#subline").textContent = `เทียบได้ ${both.length} คู่ (ประเภทข้าว + ขนาดถุงเดียวกัน) · ราคาสดจาก makro สาขาหาดใหญ่`;
     const avg = (k) => { const x = ok.filter((p) => p.k === k && p.size); return x.length ? x.reduce((t, p) => t + p.price / p.size, 0) / x.length : null; };
     $("#kpis").innerHTML = [
       ["ข้าวตราฉัตร", D.products.filter((p) => p.k === "chatra").length + " SKU"],
@@ -305,6 +309,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
   $("#tabs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (t) { history.replaceState(null, "", "#" + t.dataset.v); setView(t.dataset.v); } });
   addEventListener("hashchange", () => setView(location.hash.slice(1)));
   $("#q").addEventListener("input", render);
+  $("#livest").addEventListener("click", () => D && live());
   $("#view").addEventListener("input", (e) => {
     const id = e.target.dataset?.calc; if (!id) return;
     const p = D.products.find((x) => x.id === id), out = document.getElementById("cr-" + id);
@@ -318,7 +323,46 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     setTimeout(() => (btn.textContent = "คัดลอกตาราง"), 2500);
   });
 
-  (window.MAKRO_DATA ? Promise.resolve(window.MAKRO_DATA) : fetch("data.json?v=" + Date.now()).then((r) => r.json())).then((d) => { D = d; setView(location.hash.slice(1)); })
+  // ---- ราคาสด: ดึงจากระบบราคาของ makro (สาขาหาดใหญ่ 09) ทุกครั้งที่เปิดหน้า และทุก 5 นาที ----
+  const GQL = "https://marketplace.mango-prod.siammakro.cloud/product/api/v1/graphql?apiVersion=20230109";
+  const QUERY = 'query products($ids: [String!]!) { products(ids: $ids, storeCodes: ["09"], afcStoreCodes: ["406"], lang: "th", countryCode: "TH", isSalesCustomer: false, allowAlcohol: true, is3P: false, isSameDayAllowedForStore: true, isExpressDeliveryStore: false, userSegments: []) { id displayPrice originPrice totalInventory slabPrices { slabPriceTiers { priceInVat quantity } } } }';
+  async function live() {
+    const st = document.getElementById("livest");
+    st.textContent = "กำลังดึงราคาสด…";
+    try {
+      const r = await fetch(GQL, { method: "POST", headers: { "content-type": "application/json", "x-device-platform": "ios" },
+        body: JSON.stringify({ operationName: "products", query: QUERY, variables: { ids: D.products.map((p) => p.id) } }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const got = new Map(((await r.json()).data?.products || []).map((x) => [x.id, x]));
+      if (!got.size) throw new Error("ไม่มีข้อมูล");
+      for (const p of D.products) {
+        const x = got.get(p.id);
+        if (!x || x.displayPrice == null) continue;
+        const tiers = ((x.slabPrices || {}).slabPriceTiers || []).map((t) => [t.quantity, t.priceInVat]).sort((a, c) => a[0] - c[0]);
+        p.single = x.displayPrice;
+        p.tiers = tiers;
+        p.price = tiers.length ? tiers[0][1] : x.displayPrice;
+        p.orig = Math.max(x.originPrice || 0, x.displayPrice);
+        p.stock = (x.totalInventory || 0) > 0;
+        p.seen = D.updated_at.slice(0, 10);
+      }
+      const now = new Date();
+      LIVE_DAY = now.toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+      liveAt = now; liveErr = false;
+    } catch (e) { liveErr = true; }
+    showLive(); render();
+  }
+  function showLive() {
+    const st = document.getElementById("livest");
+    st.className = "live " + (liveAt && !liveErr ? "on" : "off");
+    st.textContent = liveAt && !liveErr
+      ? "ราคาสด · " + liveAt.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" }) + " น."
+      : "ใช้ราคาที่บันทึกไว้ (ดึงราคาสดไม่ได้)";
+  }
+  (window.MAKRO_DATA ? Promise.resolve(window.MAKRO_DATA) : fetch("data.json?v=" + Date.now()).then((r) => r.json())).then((d) => {
+    D = d; setView(location.hash.slice(1)); live(); setInterval(live, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && liveAt && Date.now() - liveAt > 60000) live(); });
+  })
     .catch(() => ($("#view").innerHTML = `<div class="empty">โหลดข้อมูลราคาไม่ได้ ลองรีเฟรชหน้าอีกครั้ง</div>`));
 }
 </script>
