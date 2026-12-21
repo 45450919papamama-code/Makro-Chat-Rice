@@ -6,7 +6,7 @@
 <title>Makro Chat Price</title>
 <meta name="claude:search" content="A daily price board for two rice brands sold on the Makro PRO website, updated automatically every morning. Viewers compare prices of the same rice type and bag size side by side, see price per kilogram, browse each brand's list, and check which prices changed. Also called a price tracker or price comparison dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Sriracha&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14161b);--ink:light-dark(#1b2130,#eef0f4);--mut:light-dark(#5d6577,#a3aab8);--line:light-dark(#e7e9ef,#2b2f38);--soft:light-dark(#f5f6f9,#1c1f26);--red:#d7141a;--gold:light-dark(#a87700,#e2b13c);--blue:light-dark(#1f5fbf,#78a8f0);--up:light-dark(#c62828,#ff8a80);--dn:light-dark(#1b8a3e,#6fd394)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -19,6 +19,56 @@ h1,h2{line-height:1.12;margin:0}
 </style>
 </head>
 <body>
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#e8262c,#b80f14);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;transition:opacity .45s}
+#intro.bye{opacity:0;pointer-events:none}
+.hand{font-family:"Dancing Script",cursive;font-weight:700;font-size:clamp(52px,11vw,120px);line-height:1.1;margin:0;white-space:nowrap;clip-path:inset(0 100% 0 0);animation:write 2s cubic-bezier(.6,.1,.4,1) .2s forwards;text-shadow:0 3px 0 rgba(0,0,0,.15)}
+.hand-th{font-family:Sriracha,cursive;font-size:clamp(18px,3vw,24px);opacity:0;margin:6px 0 0;animation:fade .6s 2s forwards}
+.pen{display:inline-block;animation:pen 2s cubic-bezier(.6,.1,.4,1) .2s forwards;opacity:0}
+@keyframes write{to{clip-path:inset(0 0 0 0)}}
+@keyframes fade{to{opacity:.95}}
+.who{margin-top:30px;background:#fff;color:#1b2130;border-radius:22px;padding:24px 22px 22px;width:min(440px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3);opacity:0;transform:translateY(24px) scale(.96);animation:pop .5s cubic-bezier(.2,1.4,.4,1) 2.3s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.who h2{font-family:Sriracha,cursive;font-weight:400;font-size:26px;margin:0 0 4px}
+.who p{margin:0 0 16px;color:#5d6577;font-size:15px}
+.who-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-g button{font:600 17px/1.2 "IBM Plex Sans Thai",sans-serif;border:2px solid #eceef3;background:#fafbfc;color:#1b2130;border-radius:16px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
+.who-g button:hover,.who-g button:focus-visible{border-color:#d7141a;background:#fff3f3;transform:translateY(-2px)}
+.who-g button.last{border-color:#d7141a}
+.who-g i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:400 22px Sriracha,cursive;color:#fff}
+.who small{display:block;margin-top:12px;color:#8a91a0;font-size:13px}
+.me-chip{font:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.16);border:0;border-radius:20px;padding:3px 12px;cursor:pointer;min-height:30px;margin-left:6px}
+.top b{font-family:"Dancing Script",cursive;font-size:26px!important;line-height:1}
+@media (prefers-reduced-motion:reduce){.hand{clip-path:none}.hand-th,.who{opacity:1;transform:none}}
+</style>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="who-h">
+  <h1 class="hand">Makro Chat Price</h1>
+  <p class="hand-th">ราคาข้าวตราฉัตร &amp; ARO · makro หาดใหญ่</p>
+  <div class="who">
+    <h2 id="who-h">คุณคือใคร?</h2>
+    <p>เลือกชื่อ แล้วผู้ช่วยราคาจะเรียกชื่อคุณตอนช่วยหาราคา</p>
+    <div class="who-g" id="who-g"></div>
+    <small>เปลี่ยนได้ทีหลังที่ปุ่มชื่อมุมบนขวา</small>
+  </div>
+</div>
+<script>
+(() => {
+  const PEOPLE = [["หมิงหมิง", "#e85d8a"], ["โมมิ", "#f59f0b"], ["มาเบล", "#7c5cd6"], ["พี่บิ๊ก", "#1e88e5"]];
+  let last = null; try { last = localStorage.getItem("mcp-user"); } catch {}
+  window.MCP_USER = last;
+  const g = document.getElementById("who-g"), intro = document.getElementById("intro");
+  g.innerHTML = PEOPLE.map(([n, c]) => `<button type="button" data-n="${n}"${n === last ? ' class="last"' : ""}><i style="background:${c}">${n.replace(/^พี่/, "").replace(/^[เแโใไ]/, "")[0]}</i>${n}</button>`).join("");
+  g.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    window.MCP_USER = t.dataset.n;
+    try { localStorage.setItem("mcp-user", t.dataset.n); } catch {}
+    intro.classList.add("bye");
+    setTimeout(() => (intro.hidden = true), 460);
+    document.dispatchEvent(new CustomEvent("mcp-user", { detail: t.dataset.n }));
+  });
+  window.MCP_ASK_USER = () => { intro.hidden = false; requestAnimationFrame(() => intro.classList.remove("bye")); [...g.children].forEach((b) => b.classList.toggle("last", b.dataset.n === window.MCP_USER)); };
+})();
+</script>
 <style>
 .hero{background:var(--red);color:#fff;padding:34px 0 30px}
 .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;opacity:.92;margin-bottom:18px}
@@ -35,7 +85,7 @@ h1,h2{line-height:1.12;margin:0}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header class="hero"><div class="w">
-  <div class="top"><b>Makro Chat Price</b><span><span id="upd">กำลังโหลดราคา…</span> · <button id="livest" class="live" type="button" title="กดเพื่อดึงราคาสดอีกครั้ง">กำลังดึงราคาสด…</button></span></div>
+  <div class="top"><b>Makro Chat Price</b><span><button id="me" class="me-chip" type="button" title="เปลี่ยนผู้ใช้">👤 เลือกชื่อ</button> · <span id="upd">กำลังโหลดราคา…</span> · <button id="livest" class="live" type="button" title="กดเพื่อดึงราคาสดอีกครั้ง">กำลังดึงราคาสด…</button></span></div>
   <h1 id="finding">ราคาข้าวตราฉัตร vs ARO บน makro.pro</h1>
   <p class="sub" id="subline">อัปเดตอัตโนมัติทุกเช้า</p>
   <div class="kpis" id="kpis"></div>
@@ -175,7 +225,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
 </style>
 <button id="ai-btn" type="button" aria-controls="ai" aria-expanded="false"><span>💬</span>ผู้ช่วยราคา</button>
 <section id="ai" hidden aria-label="ผู้ช่วยราคาข้าว">
-  <div class="ai-h"><b>ผู้ช่วยราคาข้าว<small>ตอบจากราคาสด makro สาขาหาดใหญ่</small></b><button id="ai-x" type="button" aria-label="ปิดผู้ช่วย">×</button></div>
+  <div class="ai-h"><b>ผู้ช่วยราคาข้าว<small class="ai-sub">ตอบจากราคาสด makro สาขาหาดใหญ่</small></b><button id="ai-x" type="button" aria-label="ปิดผู้ช่วย">×</button></div>
   <div class="ai-log" id="ai-log" aria-live="polite"></div>
   <div class="chips" id="ai-chips"></div>
   <form class="ai-f" id="ai-f"><input id="ai-q" autocomplete="off" placeholder="พิมพ์ถาม เช่น ฉัตรหอมมะลิ 5 กก. เท่าไร"><button type="submit">ส่ง</button></form>
@@ -355,6 +405,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
   });
 
   // ---- ผู้ช่วยราคา (ตอบจากข้อมูลในหน้า ไม่ส่งข้อความออกไปไหน) ----
+  const nm = () => window.MCP_USER || "";
   const AI_TYPES = [["ปลายข้าว", ["ปลายข้าว", "ปลาย"]], ["หอมมะลิ", ["หอมมะลิ", "มะลิ"]], ["หอมปทุม / 80:20", ["ปทุม", "80:20", "8020"]],
     ["หอม 100%", ["หอม100", "หอมร้อย"]], ["หอมผสม", ["หอมผสม", "ผสม", "อรุณ"]], ["ข้าวขาว", ["ข้าวขาว", "ขาว", "กข43", "ไลท์"]],
     ["ข้าวเหนียว", ["เหนียว"]], ["กล้อง / ไรซ์เบอร์รี่", ["กล้อง", "ไรซ์เบอร์รี่", "ไรซ์"]], ["ข้าวญี่ปุ่น", ["ญี่ปุ่น", "ซูชิ", "ซาซา"]]];
@@ -386,7 +437,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     const o = aiParse(raw), when = liveAt && !liveErr ? `ราคาสด ณ ${liveAt.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" })} น.` : "ราคาที่บันทึกล่าสุด";
     const q = o.q;
     if (/^(สวัสดี|หวัดดี|hi|hello)/.test(q) || /ช่วยอะไร|ทำอะไรได้|ใช้ยังไง|วิธีใช้|help/.test(q)) {
-      return aiSay(`สวัสดีค่ะ ถามราคาข้าวตราฉัตรกับ ARO ของ makro สาขาหาดใหญ่ได้เลย เช่น<br>• <b>ราคา</b>: "ฉัตรหอมมะลิ 5 กก. เท่าไร"<br>• <b>คำนวณยอดสั่ง</b>: "สั่งปทุม 15 กก. 20 ถุง"<br>• <b>เทียบ</b>: "เทียบฉัตรกับ ARO หอม 15 กก."<br>• <b>ถูกสุด</b>: "ARO อะไรถูกที่สุดต่อกิโล"<br>• <b>ราคาเปลี่ยน</b>: "วันนี้ราคาเปลี่ยนไหม"`);
+      return aiSay(`สวัสดีค่ะ${nm() ? " <b>" + esc(nm()) + "</b>" : ""} 😊 ถามราคาข้าวตราฉัตรกับ ARO ของ makro สาขาหาดใหญ่ได้เลย เช่น<br>• <b>ราคา</b>: "ฉัตรหอมมะลิ 5 กก. เท่าไร"<br>• <b>คำนวณยอดสั่ง</b>: "สั่งปทุม 15 กก. 20 ถุง"<br>• <b>เทียบ</b>: "เทียบฉัตรกับ ARO หอม 15 กก."<br>• <b>ถูกสุด</b>: "ARO อะไรถูกที่สุดต่อกิโล"<br>• <b>ราคาเปลี่ยน</b>: "วันนี้ราคาเปลี่ยนไหม"`);
     }
     if (/เปลี่ยน|ขึ้นราคา|ลดราคา|ราคาขึ้น|ราคาลง/.test(q)) {
       const l = D.products.filter((p) => prev(p) != null && (!o.brand || p.k === o.brand));
@@ -401,7 +452,7 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     if (!l.length && (o.size || o.type)) {
       const near = aiFind({ ...o, size: null });
       if (near.length) return aiSay(`ไม่มีขนาด ${o.size} กก. ค่ะ ขนาดที่มีของ${o.type || "ข้าวที่ถาม"}คือ:` + near.slice(0, 5).map((p) => aiItem(p)).join(""));
-      return aiSay(`ไม่พบสินค้าที่ตรงกับ "${esc(raw)}" ค่ะ ลองระบุแบรนด์ (ฉัตร / ARO) ประเภทข้าว หรือขนาดถุง เช่น "ฉัตรหอมผสม 7 กก."`);
+      return aiSay(`${nm() ? "ขอโทษนะ " + esc(nm()) + " " : ""}ไม่พบสินค้าที่ตรงกับ "${esc(raw)}" ค่ะ ลองระบุแบรนด์ (ฉัตร / ARO) ประเภทข้าว หรือขนาดถุง เช่น "ฉัตรหอมผสม 7 กก."`);
     }
     if (/เทียบ|ต่าง|vs|กับ\s*(aro|เอโร่|ฉัตร)/.test(q) || (!o.brand && (o.type || o.size) && !o.qty && /ไหน.*ถูก|ถูกกว่า|แพงกว่า/.test(q))) {
       const both = aiFind({ ...o, brand: null }).filter((p) => p.size);
@@ -418,15 +469,24 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     }
     if (o.qty) {
       const s = l.slice(0, 3);
-      return aiSay(s.map((p) => { const u = unitAt(p, o.qty), one = p.single ?? p.price, save = o.qty * (one - u);
+      return aiSay((nm() ? `คำนวณให้แล้วค่ะ ${esc(nm())} 👇` : "") + s.map((p) => { const u = unitAt(p, o.qty), one = p.single ?? p.price, save = o.qty * (one - u);
         return aiItem(p, `<div style="margin-top:4px">สั่ง <b>${o.qty} ถุง</b> → ถุงละ <b>฿${f(u, 2)}</b> รวม <b class="p">฿${f(o.qty * u, 2)}</b>${save > 0 ? ` <span class="dn">ประหยัด ฿${f(save, 2)}</span>` : ""}</div>${(() => { const nx = (p.tiers || []).find(([tq]) => tq > o.qty); return nx ? `<div class="s">ถ้าสั่งเพิ่มอีก ${nx[0] - o.qty} ถุง (รวม ${nx[0]} ถุง) จะได้ถุงละ ฿${b(nx[1])}</div>` : ""; })()}`); }).join("")
         + (l.length > 3 ? `<div class="s">เจอ ${l.length} รายการ แสดง 3 รายการแรก ระบุขนาดหรือประเภทเพิ่มเพื่อให้ตรงขึ้น</div>` : "") + `<div class="s">${when}</div>`);
     }
-    if (!o.brand && !o.type && !o.size) return aiSay(`ยังไม่แน่ใจว่าถามถึงข้าวตัวไหนค่ะ ลองบอกแบรนด์ ประเภท หรือขนาด เช่น "ฉัตรหอมมะลิ 5 กก." หรือกดตัวอย่างด้านล่างได้เลย`);
+    if (!o.brand && !o.type && !o.size) return aiSay(`${nm() ? esc(nm()) + " " : ""}ยังไม่แน่ใจว่าถามถึงข้าวตัวไหนค่ะ ลองบอกแบรนด์ ประเภท หรือขนาด เช่น "ฉัตรหอมมะลิ 5 กก." หรือกดตัวอย่างด้านล่างได้เลย`);
     const s = l.sort((x, y) => (x.size || 0) - (y.size || 0) || x.price - y.price).slice(0, 5);
     aiSay(`เจอ ${l.length} รายการ${l.length > 5 ? " (แสดง 5 รายการแรก)" : ""}:` + s.map((p) => aiItem(p)).join("") + `<div class="s">${when} · ถามต่อได้ เช่น "สั่ง 20 ถุง"</div>`);
   }
   let aiLast = "";
+  function meUI() {
+    const n = nm();
+    $("#me").textContent = n ? "👤 " + n : "👤 เลือกชื่อ";
+    $("#ai-btn").innerHTML = n ? `💬 ${esc(n)} ถามราคาได้เลย` : "💬 ผู้ช่วยราคา";
+    const sub = document.querySelector("#ai .ai-sub"); if (sub) sub.textContent = n ? `กำลังช่วย ${n} · ราคาสด makro หาดใหญ่` : "ตอบจากราคาสด makro สาขาหาดใหญ่";
+  }
+  $("#me").addEventListener("click", () => window.MCP_ASK_USER && window.MCP_ASK_USER());
+  document.addEventListener("mcp-user", () => { meUI(); aiLog.innerHTML = ""; if (!$("#ai").hidden) aiAnswer("ช่วยอะไรได้บ้าง"); });
+  meUI();
   function aiAsk(text) {
     text = text.trim(); if (!text) return;
     aiSay(text, "me");
