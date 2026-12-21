@@ -144,11 +144,42 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
 <main><div class="w">
   <div id="view"><div class="empty">กำลังโหลดราคา…</div></div>
   <div class="note">
-    <div>ราคาออนไลน์ makro.pro สาขาหาดใหญ่ (รหัสไปรษณีย์ 90110) · ราคาหลักตรงกับราคาตัวใหญ่บนหน้าเว็บ makro — ถ้าสินค้ามีราคาขั้นบันได จะบอกไว้ใต้สินค้าว่าเป็นราคาเมื่อซื้อกี่ถุง และราคาซื้อ 1 ถุงเท่าไร · ราคาสดดึงจาก makro ทุกครั้งที่เปิดหน้าและทุก 5 นาที (กดปุ่มราคาสดด้านบนเพื่อดึงใหม่ได้) · สินค้าใหม่และประวัติราคาบันทึกอัตโนมัติทุกเช้า</div>
+    <div>ราคาออนไลน์ makro.pro สาขาหาดใหญ่ (รหัสไปรษณีย์ 90110) · ราคาหลักตรงกับราคาตัวใหญ่บนหน้าเว็บ makro — ถ้าสินค้ามีราคาขั้นบันได จะบอกไว้ใต้สินค้าว่าเป็นราคาเมื่อซื้อกี่ถุง และราคาซื้อ 1 ถุงเท่าไร · ราคาสดดึงจาก makro ทุกครั้งที่เปิดหน้าและทุก 5 นาที · ปุ่ม "ผู้ช่วยราคา" มุมขวาล่างตอบคำถามจากราคาในหน้านี้ (กดปุ่มราคาสดด้านบนเพื่อดึงใหม่ได้) · สินค้าใหม่และประวัติราคาบันทึกอัตโนมัติทุกเช้า</div>
     <div>▲▼ = ราคาเปลี่ยนจากวันก่อนหน้า · ส่วนต่าง = ราคาฉัตรตัวถูกสุด ลบ ARO ตัวถูกสุดในประเภทและขนาดเดียวกัน (บวก = ฉัตรแพงกว่า)</div>
   </div>
 </div></main>
 
+<style>
+#ai-btn{position:fixed;right:18px;bottom:18px;z-index:40;border:0;border-radius:30px;background:var(--red);color:#fff;font:inherit;font-weight:600;font-size:16px;padding:12px 18px 12px 14px;min-height:50px;box-shadow:0 6px 20px rgba(160,15,20,.35);cursor:pointer;display:flex;align-items:center;gap:8px}
+#ai-btn span{font-size:22px;line-height:1}
+#ai{position:fixed;right:18px;bottom:80px;z-index:41;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 110px));background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+#ai[hidden]{display:none}
+.ai-h{background:var(--red);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.ai-h b{flex:1;font-size:16px}.ai-h small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.ai-h button{border:0;background:none;color:#fff;font-size:24px;cursor:pointer;min-width:40px;min-height:40px}
+.ai-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.msg{max-width:92%;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.5}
+.msg.bot{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.ai-it{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ai-it:first-of-type{border-top:0}
+.ai-it .th{width:56px;height:56px;font-size:24px}
+.ai-it a{color:inherit;text-decoration:none;font-weight:600;font-size:14px}
+.ai-it .s{margin-top:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;border-radius:16px;padding:6px 12px;cursor:pointer;min-height:34px}
+.ai-f{display:flex;gap:8px;padding:10px}
+.ai-f input{flex:1;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:22px;padding:10px 14px;min-height:44px;background:var(--bg);color:var(--ink)}
+.ai-f button{border:0;border-radius:22px;background:var(--red);color:#fff;font:inherit;font-weight:600;padding:0 16px;min-height:44px;cursor:pointer}
+@media(max-width:600px){#ai{right:12px;bottom:76px}#ai-btn{right:12px;bottom:12px}}
+</style>
+<button id="ai-btn" type="button" aria-controls="ai" aria-expanded="false"><span>💬</span>ผู้ช่วยราคา</button>
+<section id="ai" hidden aria-label="ผู้ช่วยราคาข้าว">
+  <div class="ai-h"><b>ผู้ช่วยราคาข้าว<small>ตอบจากราคาสด makro สาขาหาดใหญ่</small></b><button id="ai-x" type="button" aria-label="ปิดผู้ช่วย">×</button></div>
+  <div class="ai-log" id="ai-log" aria-live="polite"></div>
+  <div class="chips" id="ai-chips"></div>
+  <form class="ai-f" id="ai-f"><input id="ai-q" autocomplete="off" placeholder="พิมพ์ถาม เช่น ฉัตรหอมมะลิ 5 กก. เท่าไร"><button type="submit">ส่ง</button></form>
+</section>
 <script src="data.js" onerror="this.remove()"></script>
 <script>
 {
@@ -322,6 +353,95 @@ td a{color:inherit;text-decoration:none}td a:hover{text-decoration:underline}
     catch { btn.textContent = "คัดลอกไม่ได้"; }
     setTimeout(() => (btn.textContent = "คัดลอกตาราง"), 2500);
   });
+
+  // ---- ผู้ช่วยราคา (ตอบจากข้อมูลในหน้า ไม่ส่งข้อความออกไปไหน) ----
+  const AI_TYPES = [["ปลายข้าว", ["ปลายข้าว", "ปลาย"]], ["หอมมะลิ", ["หอมมะลิ", "มะลิ"]], ["หอมปทุม / 80:20", ["ปทุม", "80:20", "8020"]],
+    ["หอม 100%", ["หอม100", "หอมร้อย"]], ["หอมผสม", ["หอมผสม", "ผสม", "อรุณ"]], ["ข้าวขาว", ["ข้าวขาว", "ขาว", "กข43", "ไลท์"]],
+    ["ข้าวเหนียว", ["เหนียว"]], ["กล้อง / ไรซ์เบอร์รี่", ["กล้อง", "ไรซ์เบอร์รี่", "ไรซ์"]], ["ข้าวญี่ปุ่น", ["ญี่ปุ่น", "ซูชิ", "ซาซา"]]];
+  const AI_CHIPS = ["ฉัตรหอมมะลิ 5 กก. เท่าไร", "อะไรถูกที่สุดต่อกิโล", "เทียบฉัตรกับ ARO หอม 15 กก.", "สั่งฉัตรปทุม 15 กก. 20 ถุง", "วันนี้ราคาเปลี่ยนไหม", "ช่วยอะไรได้บ้าง"];
+  const aiLog = $("#ai-log");
+  const thaiNum = (s) => s.replace(/[๐-๙]/g, (d) => "๐๑๒๓๔๕๖๗๘๙".indexOf(d));
+  function aiSay(html, who = "bot") {
+    const d = document.createElement("div");
+    d.className = "msg " + who;
+    if (who === "me") d.textContent = html; else d.innerHTML = html;
+    aiLog.appendChild(d);
+    aiLog.scrollTop = aiLog.scrollHeight;
+  }
+  const aiItem = (p, extra = "") => `<div class="ai-it">${pic(p)}<div><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.t)}</a>
+    <div>${badge(p, true)} <span class="s">${p.size ? f(p.price / p.size, 2) + " ฿/กก." : ""}</span></div>${extra || tierStrip(p)}</div></div>`;
+  function aiParse(raw) {
+    const q = thaiNum(raw.toLowerCase()).replace(/\s+/g, " ").trim(), nq = q.replace(/[\s%]/g, "");
+    const brand = /ฉัตร|royal|umbrella/.test(q) && /aro|เอโร่|เอโร|อาโร่/.test(q) ? null : /ฉัตร|royal|umbrella/.test(q) ? "chatra" : /aro|เอโร่|เอโร|อาโร่/.test(q) ? "aro" : null;
+    const type = (AI_TYPES.find(([, w]) => w.some((x) => nq.includes(x))) || [null])[0];
+    const sm = q.match(/(\d+(?:\.\d+)?)\s*(กก|กิโล|โล|kg)/);
+    const qm = q.match(/(\d+)\s*(ถุง|กระสอบ|ลูก|units?)/) || q.match(/สั่ง\D*?(?:\d+(?:\.\d+)?\s*(?:กก|กิโล|โล|kg)\.?\s*)?(\d+)(?!\s*(?:กก|กิโล|โล|kg))/);
+    return { q, brand, type, size: sm ? +sm[1] : null, qty: qm ? +qm[1] : null, pallet: /พาเลท|pallet/.test(q) };
+  }
+  function aiFind(o) {
+    return D.products.filter((p) => (o.pallet || !p.pallet) && (!o.brand || p.k === o.brand) && (!o.type || p.type === o.type) && (!o.size || Math.abs((p.size || 0) - o.size) < 0.01));
+  }
+  function aiAnswer(raw) {
+    if (!D) return aiSay("กำลังโหลดราคาอยู่ ลองอีกครั้งในอีกสักครู่นะคะ");
+    const o = aiParse(raw), when = liveAt && !liveErr ? `ราคาสด ณ ${liveAt.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" })} น.` : "ราคาที่บันทึกล่าสุด";
+    const q = o.q;
+    if (/^(สวัสดี|หวัดดี|hi|hello)/.test(q) || /ช่วยอะไร|ทำอะไรได้|ใช้ยังไง|วิธีใช้|help/.test(q)) {
+      return aiSay(`สวัสดีค่ะ ถามราคาข้าวตราฉัตรกับ ARO ของ makro สาขาหาดใหญ่ได้เลย เช่น<br>• <b>ราคา</b>: "ฉัตรหอมมะลิ 5 กก. เท่าไร"<br>• <b>คำนวณยอดสั่ง</b>: "สั่งปทุม 15 กก. 20 ถุง"<br>• <b>เทียบ</b>: "เทียบฉัตรกับ ARO หอม 15 กก."<br>• <b>ถูกสุด</b>: "ARO อะไรถูกที่สุดต่อกิโล"<br>• <b>ราคาเปลี่ยน</b>: "วันนี้ราคาเปลี่ยนไหม"`);
+    }
+    if (/เปลี่ยน|ขึ้นราคา|ลดราคา|ราคาขึ้น|ราคาลง/.test(q)) {
+      const l = D.products.filter((p) => prev(p) != null && (!o.brand || p.k === o.brand));
+      if (!l.length) return aiSay(`ยังไม่มีสินค้าที่ราคาเปลี่ยนจากรอบที่บันทึกไว้ค่ะ (${when})`);
+      return aiSay(`ราคาเปลี่ยน ${l.length} รายการ:` + l.map((p) => { const d = p.price - prev(p); return aiItem(p, `<div class="s ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲ ขึ้น" : "▼ ลง"} ${b(Math.abs(d))} บาท (จาก ฿${b(prev(p))})</div>`); }).join(""));
+    }
+    if (/หมด|สต็อก|stock|ของมี/.test(q)) {
+      const l = aiFind(o).filter((p) => !p.stock);
+      return aiSay(l.length ? `สินค้าหมด ${l.length} รายการ:` + l.map((p) => aiItem(p)).join("") : "ตอนนี้ทุกตัวที่ถามมีของค่ะ");
+    }
+    let l = aiFind(o);
+    if (!l.length && (o.size || o.type)) {
+      const near = aiFind({ ...o, size: null });
+      if (near.length) return aiSay(`ไม่มีขนาด ${o.size} กก. ค่ะ ขนาดที่มีของ${o.type || "ข้าวที่ถาม"}คือ:` + near.slice(0, 5).map((p) => aiItem(p)).join(""));
+      return aiSay(`ไม่พบสินค้าที่ตรงกับ "${esc(raw)}" ค่ะ ลองระบุแบรนด์ (ฉัตร / ARO) ประเภทข้าว หรือขนาดถุง เช่น "ฉัตรหอมผสม 7 กก."`);
+    }
+    if (/เทียบ|ต่าง|vs|กับ\s*(aro|เอโร่|ฉัตร)/.test(q) || (!o.brand && (o.type || o.size) && !o.qty && /ไหน.*ถูก|ถูกกว่า|แพงกว่า/.test(q))) {
+      const both = aiFind({ ...o, brand: null }).filter((p) => p.size);
+      const keys = [...new Set(both.map((p) => p.type + "|" + p.size))];
+      const rows = keys.map((k) => { const [ty, s] = k.split("|"); const at = both.filter((p) => p.type === ty && p.size === +s);
+        return { ty, s: +s, c: at.filter((p) => p.k === "chatra").sort((x, y) => x.price - y.price)[0], a: at.filter((p) => p.k === "aro").sort((x, y) => x.price - y.price)[0] }; }).filter((r) => r.c && r.a);
+      if (!rows.length) return aiSay("ไม่มีคู่ที่เป็นข้าวประเภทเดียวกันและขนาดเดียวกันให้เทียบค่ะ ลองถามแบบ \"เทียบฉัตรกับ ARO หอม 15 กก.\"");
+      return aiSay(rows.slice(0, 4).map((r) => { const d = r.c.price - r.a.price;
+        return `<b>${esc(r.ty)} ${f(r.s, r.s % 1 ? 1 : 0)} กก.</b> — ฉัตร${d > 0 ? "แพงกว่า" : d < 0 ? "ถูกกว่า" : "ราคาเท่ากับ"} ARO ${d ? b(Math.abs(d)) + " บาท (" + f(Math.abs(d) / r.a.price * 100, 1) + "%)" : ""}` + aiItem(r.c) + aiItem(r.a); }).join("<hr style='border:0;border-top:1px dashed var(--line);margin:8px 0'>") + `<div class="s">${when}</div>`);
+    }
+    if (/ถูกสุด|ถูกที่สุด|คุ้มสุด|คุ้มที่สุด|ต่อกิโล|ต่อโล|ถูกๆ/.test(q)) {
+      const s = l.filter((p) => p.size).sort((x, y) => x.price / x.size - y.price / y.size).slice(0, 3);
+      return aiSay(`ถูกที่สุดต่อกิโล${o.brand ? (o.brand === "chatra" ? "ของฉัตร" : "ของ ARO") : ""}${o.type ? " (" + o.type + ")" : ""}:` + s.map((p, i) => aiItem(p, `<div class="s">อันดับ ${i + 1} · ${f(p.price / p.size, 2)} ฿/กก.</div>`)).join("") + `<div class="s">${when}</div>`);
+    }
+    if (o.qty) {
+      const s = l.slice(0, 3);
+      return aiSay(s.map((p) => { const u = unitAt(p, o.qty), one = p.single ?? p.price, save = o.qty * (one - u);
+        return aiItem(p, `<div style="margin-top:4px">สั่ง <b>${o.qty} ถุง</b> → ถุงละ <b>฿${f(u, 2)}</b> รวม <b class="p">฿${f(o.qty * u, 2)}</b>${save > 0 ? ` <span class="dn">ประหยัด ฿${f(save, 2)}</span>` : ""}</div>${(() => { const nx = (p.tiers || []).find(([tq]) => tq > o.qty); return nx ? `<div class="s">ถ้าสั่งเพิ่มอีก ${nx[0] - o.qty} ถุง (รวม ${nx[0]} ถุง) จะได้ถุงละ ฿${b(nx[1])}</div>` : ""; })()}`); }).join("")
+        + (l.length > 3 ? `<div class="s">เจอ ${l.length} รายการ แสดง 3 รายการแรก ระบุขนาดหรือประเภทเพิ่มเพื่อให้ตรงขึ้น</div>` : "") + `<div class="s">${when}</div>`);
+    }
+    if (!o.brand && !o.type && !o.size) return aiSay(`ยังไม่แน่ใจว่าถามถึงข้าวตัวไหนค่ะ ลองบอกแบรนด์ ประเภท หรือขนาด เช่น "ฉัตรหอมมะลิ 5 กก." หรือกดตัวอย่างด้านล่างได้เลย`);
+    const s = l.sort((x, y) => (x.size || 0) - (y.size || 0) || x.price - y.price).slice(0, 5);
+    aiSay(`เจอ ${l.length} รายการ${l.length > 5 ? " (แสดง 5 รายการแรก)" : ""}:` + s.map((p) => aiItem(p)).join("") + `<div class="s">${when} · ถามต่อได้ เช่น "สั่ง 20 ถุง"</div>`);
+  }
+  let aiLast = "";
+  function aiAsk(text) {
+    text = text.trim(); if (!text) return;
+    aiSay(text, "me");
+    // ถามต่อแบบสั้น เช่น "สั่ง 20 ถุง" ให้ใช้สินค้าจากคำถามก่อนหน้า
+    const o = aiParse(text);
+    const merged = o.qty && !o.brand && !o.type && !o.size && aiLast ? aiLast + " " + text : text;
+    if (o.brand || o.type || o.size) aiLast = text.replace(/สั่ง|\d+\s*(ถุง|กระสอบ)/g, "");
+    setTimeout(() => aiAnswer(merged), 150);
+  }
+  $("#ai-chips").innerHTML = AI_CHIPS.map((c) => `<button type="button">${c}</button>`).join("");
+  $("#ai-chips").addEventListener("click", (e) => { const t = e.target.closest("button"); if (t) aiAsk(t.textContent); });
+  $("#ai-f").addEventListener("submit", (e) => { e.preventDefault(); aiAsk($("#ai-q").value); $("#ai-q").value = ""; });
+  const aiToggle = (open) => { $("#ai").hidden = !open; $("#ai-btn").setAttribute("aria-expanded", open); if (open) { if (!aiLog.children.length) aiAnswer("ช่วยอะไรได้บ้าง"); $("#ai-q").focus(); } };
+  $("#ai-btn").addEventListener("click", () => aiToggle($("#ai").hidden));
+  $("#ai-x").addEventListener("click", () => aiToggle(false));
 
   // ---- ราคาสด: ดึงจากระบบราคาของ makro (สาขาหาดใหญ่ 09) ทุกครั้งที่เปิดหน้า และทุก 5 นาที ----
   const GQL = "https://marketplace.mango-prod.siammakro.cloud/product/api/v1/graphql?apiVersion=20230109";
