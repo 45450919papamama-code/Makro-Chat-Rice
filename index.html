@@ -34,6 +34,7 @@ h1,h2{line-height:1.12;margin:0}
 .who-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .who-g button{font:600 17px/1.2 "IBM Plex Sans Thai",sans-serif;border:2px solid #eceef3;background:#fafbfc;color:#1b2130;border-radius:16px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
 .who-g button:hover,.who-g button:focus-visible{border-color:#d7141a;background:#fff3f3;transform:translateY(-2px)}
+.who-g button:last-child:nth-child(odd){grid-column:1/-1}
 .who-g button.last{border-color:#d7141a}
 .who-g i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 17px "IBM Plex Sans Thai",sans-serif;letter-spacing:.5px;color:#fff}
 @media(max-height:860px){.hand{font-size:clamp(44px,8vw,84px)}.whocard{margin-top:18px;padding:18px}.who-g button{padding:10px 8px}.who-g i{width:38px;height:38px;font-size:15px}}
@@ -55,7 +56,7 @@ h1,h2{line-height:1.12;margin:0}
 </div>
 <script>
 (() => {
-  const PEOPLE = [["หมิงหมิง", "#e85d8a", "MG"], ["โมมิ", "#f59f0b", "MM"], ["มาเบล", "#7c5cd6", "MB"], ["พี่บิ๊ก", "#1e88e5", "BG"]];
+  const PEOPLE = [["หมิงหมิง", "#e85d8a", "MG"], ["โมมิ", "#f59f0b", "MM"], ["มาเบล", "#7c5cd6", "MB"], ["พี่บิ๊ก", "#1e88e5", "BG"], ["เกรซ", "#12a37a", "GE"]];
   let last = null; try { last = localStorage.getItem("mcp-user"); } catch {}
   window.MCP_USER = last;
   const g = document.getElementById("who-g"), intro = document.getElementById("intro");
