@@ -87,12 +87,22 @@ def from_rows(rows):
     return list(out.values())
 
 
-def fetch_direct():
-    import requests
-    s = requests.Session()
-    s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
-                      "Accept-Language": "th-TH,th;q=0.9"})
-    s.cookies.set("selectedZipcodeSubDistrict", quote('{"zipCode":"90110","subdistrict":"Hat Yai"}'), domain=".makro.pro")
+def known_docs(data_path):
+    """รายการสินค้าที่เคยเจอแล้วใน data.json — ใช้เมื่อหน้าค้นหาของ makro.pro เข้าไม่ได้"""
+    try:
+        prods = json.load(open(data_path, encoding="utf-8")).get("products", [])
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+    docs = {}
+    for p in prods:
+        m = re.search(r"/p/([^/]+)-" + re.escape(p["id"]) + r"$", p.get("url", ""))
+        be = "ROYAL UMBRELLA" if p["k"] == "chatra" else "ARO"
+        docs[p["id"]] = {"productId": p["id"], "brand": "", "brandEn": be, "sku": m.group(1) if m else "",
+                         "title": p["t"], "makroId": p.get("code", "")}
+    return docs
+
+
+def find_docs(s):
     build = re.search(r'"buildId"\s*:\s*"([^"]+)"', s.get(f"{BASE}/th", timeout=25).text).group(1)
     docs = {}
     for q in QUERIES:
@@ -102,6 +112,20 @@ def fetch_direct():
             d = h["document"]
             if brand_of(norm(d.get("title")), d.get("brand"), d.get("brandEn")):
                 docs[d["productId"]] = d
+    return docs
+
+
+def fetch_direct(data_path="data.json"):
+    import requests
+    s = requests.Session()
+    s.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+                      "Accept-Language": "th-TH,th;q=0.9"})
+    s.cookies.set("selectedZipcodeSubDistrict", quote('{"zipCode":"90110","subdistrict":"Hat Yai"}'), domain=".makro.pro")
+    docs = known_docs(data_path)
+    try:  # หาสินค้าใหม่จากหน้าค้นหา ถ้าเข้าไม่ได้ก็ใช้รายการเดิมต่อ (ราคายังดึงจากระบบราคาสาขาได้)
+        docs.update(find_docs(s))
+    except Exception as e:
+        print(f"หน้าค้นหา makro.pro ใช้ไม่ได้ ({type(e).__name__}) — ใช้รายการสินค้าเดิม {len(docs)} ตัว", file=sys.stderr)
     r = s.post(GQL, json={"operationName": "products", "query": GQL_QUERY,
                           "variables": {"ids": list(docs), "storeCodes": [STORE], "afcStoreCodes": AFC}},
                headers={"content-type": "application/json", "x-device-platform": "ios"}, timeout=30)
@@ -154,7 +178,7 @@ def merge(items, data_path):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    rows = fetch_direct() if mode == "direct" else json.load(open(sys.argv[2], encoding="utf-8"))
+    rows = fetch_direct(sys.argv[-1]) if mode == "direct" else json.load(open(sys.argv[2], encoding="utf-8"))
     items = from_rows(rows)
     n = {k: sum(1 for i in items if i["k"] == k) for k in ("chatra", "aro")}
     if n["chatra"] < 5 or n["aro"] < 5:
