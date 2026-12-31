@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ลองใช้เครื่องมือของพรธิวา</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{--navy:#171f38;--rose:#a62f58;--gold:#ebc27a;--paper:#fbf4ef;--ink:#22283a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:light;margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "IBM Plex Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif Thai",Georgia,serif;line-height:1.35;margin:0}h3,p{margin:0}
+.in{max-width:1180px;margin:auto;padding-inline:20px}
+button,a.b{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:14px;padding:10px 20px;cursor:pointer;background:var(--rose);color:#fff}
+:focus-visible{outline:3px solid #1c7fd6;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--navy);color:#fbf4ef;padding:44px 0 120px}
+header h1{font-size:clamp(32px,5.4vw,52px)}header p{max-width:36em;margin-top:12px;font-size:18px;color:#d9dcea}
+.safe{display:inline-block;margin-top:20px;background:var(--gold);color:#2b2110;border-radius:12px;padding:8px 16px;font-weight:600;font-size:16px}
+</style>
+<header id="top"><div class="in">
+<h1>ลองกดใช้ได้เลย<br>เครื่องมือ 4 ตัวจากงานจริง</h1>
+<p>ผลงานของพรธิวา เผ่าพนัส สร้างโดยใช้ AI ช่วย เพื่อให้ทีมขายเก็บข้อมูลและเทียบราคาได้ง่ายขึ้น</p>
+<span class="safe">เวอร์ชันสาธิต กดได้ทุกปุ่ม ไม่กระทบข้อมูลงานจริง</span>
+</div></header>
+<style>
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:-84px}
+.c{background:#fffdfb;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 14px 40px #171f3824}
+.c .v{height:250px;padding:20px 28px 0;overflow:hidden;background:var(--k)}
+.c img{display:block;width:100%;border-radius:18px 18px 0 0;box-shadow:0 8px 24px #0004}
+.c .t{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.c h2{font-size:25px}.c small{color:#5b6275;font-size:15px}.c button{margin-top:auto}
+.w{margin:48px auto 60px}.w h2{font-size:28px}.w ul{padding-left:22px;margin:10px 0 0;max-width:62em}.w li{margin:6px 0}
+</style>
+<main class="in"><div id="list"></div>
+<section class="w"><h2>เกี่ยวกับเวอร์ชันสาธิต</h2><ul>
+<li>ข้อมูลที่คุณกรอกอยู่ในเบราว์เซอร์ของคุณเท่านั้น ไม่ถูกส่งไปที่ใด</li>
+<li>Makro Chat Price เป็นแอปจริง ดึงราคาจากเว็บสาธารณะทุกเช้า ส่วน Lotus Price ใช้ราคา ณ วันที่ 31 ธันวาคม 2569</li>
+<li>Makro Log และ Somnuek GO ทำหน้าจอขึ้นใหม่แบบย่อเพื่อสาธิต โดยใช้ร้านค้า คู่แข่ง และราคาสมมติ</li></ul></section></main>
+<style>
+#tool{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;z-index:9}
+#tool .bar{display:flex;align-items:center;gap:12px;padding:8px 14px;color:#fff}
+#tool .bar b{flex:1;font-size:17px;line-height:1.3}#tool .bar button{background:var(--gold);color:#2b2110;min-height:44px;padding:6px 16px}
+#tool iframe{flex:1;width:100%;border:0;background:#fff}
+@media(min-width:760px){#tool iframe{width:430px;flex:none;height:calc(100vh - 90px);margin:0 auto;border-radius:32px;border:12px solid #3a4568}#tool.wide iframe{width:min(1180px,94vw)}}
+</style>
+<div id="tool" role="dialog" aria-modal="true" aria-labelledby="tt" hidden><div class="bar"><b id="tt"></b><button id="x">กลับหน้ารวม</button></div><iframe id="fr" title="เครื่องมือสาธิต"></iframe></div>
+<script>
+{
+const T=[
+['chat','Makro Chat Price','เทียบราคาข้าวสองแบรนด์เป็นราคาต่อกิโลกรัม','ลองค้นหา "หอม" หรือสลับแท็บดูทีละแบรนด์','t1.jpg','#d7141a'],
+['log','Makro Log','บันทึกการเข้าพบร้านค้า ข้อมูลลงตารางทันที','ลองกรอกร้านสมมติแล้วกดบันทึก','t2.jpg','#f3d3dc'],
+['somnuek','Somnuek GO','เทียบถุงข้าวกับคู่แข่ง แล้วบันทึกต่อ','ลองแตะถุงข้าวหนึ่งถุงเพื่อจำลองการสแกน','t3.jpg','#ebc27a'],
+['lotus','Lotus Price','ดูราคาและจุดเด่น นับยอด และสรุปรายวัน','ลองแตะถุงข้าว บันทึก แล้วเปิดแท็บ "สรุป"','t4.jpg','#c9b6ef']];
+const $=i=>document.getElementById(i);let last;
+$('list').innerHTML=T.map(t=>`<article class="c" style="--k:${t[5]}"><div class="v"><img src="${t[4]}" alt="หน้าจอ ${t[1]}"></div><div class="t"><h2>${t[1]}</h2><p>${t[2]}</p><small>${t[3]}</small><button id="go-${t[0]}" data-t="${t[0]}">ลองใช้ ${t[1]}</button></div></article>`).join('');
+function show(){const t=T.find(t=>t[0]===location.hash.slice(1));$('tool').hidden=!t;document.body.style.overflow=t?'hidden':'';
+ if(t){$('tt').textContent=t[1]+(t[0]==='chat'?' (แอปจริง)':' (สาธิต)');$('tool').classList.toggle('wide',t[0]==='chat');if($('fr').dataset.t!==t[0]){$('fr').src=t[0]==='chat'?'../index.html':t[0]+'.html';$('fr').dataset.t=t[0]}$('x').focus();last=t[0]}else if(last)$('go-'+last).focus()}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t});
+const close=()=>{location.hash='top'};$('x').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tool').hidden)close()});
+addEventListener('hashchange',show);show();
+}
+</script></body></html>

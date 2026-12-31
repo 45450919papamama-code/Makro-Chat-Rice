@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makro Log สาธิต</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+:root{--r:#e2173a;--l:#f0dfe3}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:light;margin:0;padding:14px;background:#fff7f8;color:#1d1a1b;font:16px/1.5 "IBM Plex Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+section{background:#fff;border:1px solid var(--l);border-radius:20px;padding:16px;margin-top:14px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:0 0 10px;display:flex;gap:10px;align-items:center}h2 i{font-style:normal;background:var(--r);color:#fff;border-radius:9px;width:28px;height:28px;display:grid;place-items:center;font-size:15px}
+.top{background:linear-gradient(135deg,#f0263f,#b20f2b);color:#fff;border:0;margin:0}.top p{margin:4px 0 10px}.top span{display:inline-block;border:1px solid #ffffff70;border-radius:20px;padding:3px 12px;margin:3px 4px 0 0;font-size:15px}
+label,.l{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number]{width:100%;min-height:48px;font:inherit;border:1px solid #dfc9ce;border-radius:12px;padding:8px 12px;background:#fff}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{border:1px solid #dfc9ce;background:#fff;color:inherit;border-radius:24px;min-height:44px;padding:6px 16px;font:inherit;cursor:pointer}.ch button[aria-pressed=true]{background:var(--r);border-color:var(--r);color:#fff;font-weight:600}
+.ph{position:relative;display:grid;place-items:center;min-height:96px;border:2px dashed #eeb0bb;border-radius:14px;color:#b20f2b;font-weight:700;margin:0;overflow:hidden;cursor:pointer}.ph input{position:absolute;inset:0;opacity:0;cursor:pointer}.ph img{width:100%;max-height:240px;object-fit:cover}.ph b{position:absolute;right:8px;bottom:8px;background:#000a;color:#ffd54a;padding:2px 10px;border-radius:6px;font-size:14px;pointer-events:none}
+#save{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--r);color:#fff;font:700 18px "IBM Plex Sans Thai",sans-serif;margin-top:14px;cursor:pointer}
+#msg{min-height:26px;margin:8px 0 0;font-weight:600;color:#1a7a3c}#msg.e{color:#b20f2b}
+.sh{padding:0;overflow:hidden}.sh h2{background:#1e7b4f;color:#fff;margin:0;padding:10px 16px}.x{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}td,th{border:1px solid #dde5e0;padding:8px 10px;text-align:left}th{background:#e7f1eb}
+.Hot{color:#1e7b3c}.Warm{color:#a85206}.Cold{color:#c02a20}td.s{font-weight:700}
+:focus-visible{outline:3px solid #1c7fd6;outline-offset:2px}.ph:focus-within{outline:3px solid #1c7fd6}.n{font-size:14px;color:#685a5d;margin:8px 0 0}
+</style></head><body>
+<section class="top"><h1>Makro Log</h1><p>บันทึกการเข้าพบร้านค้า</p><span id="day"></span><span id="cnt"></span></section>
+<form id="f" autocomplete="off">
+<section><h2><i>1</i>ถ่ายรูปร้าน</h2><label class="ph"><span id="pt">แตะเพื่อเลือกรูป (ไม่ใส่ก็ได้)</span><img id="im" alt="รูปที่เลือก" hidden><b id="st" hidden></b><input type="file" id="pic" accept="image/*" aria-label="เลือกรูปร้าน"></label><p class="n">วันเวลาประทับบนรูปให้อัตโนมัติ รูปไม่ออกจากเครื่องของคุณ</p></section>
+<section><h2><i>2</i>ข้อมูลร้านค้า</h2><label for="nm" style="margin-top:0">ชื่อร้านค้า *</label><input type="text" id="nm" maxlength="60" placeholder="เช่น ร้านตัวอย่าง ข้าวแกง">
+<div class="l" id="l1">ประเภทร้านค้า</div><div class="ch" data-g="type" role="group" aria-labelledby="l1"></div>
+<label for="kg">ใช้ข้าวเดือนละกี่กิโลกรัม</label><input type="number" id="kg" min="0" max="99999" inputmode="numeric" placeholder="เช่น 150"></section>
+<section><h2><i>3</i>ผลการเข้าพบ</h2><div class="l" id="l2" style="margin-top:0">สินค้าที่เสนอ</div><div class="ch" data-g="offer" role="group" aria-labelledby="l2"></div>
+<div class="l" id="l3">สถานะ</div><div class="ch" data-g="status" role="group" aria-labelledby="l3"></div>
+<label for="why">เหตุผลของร้าน</label><input type="text" id="why" maxlength="100" placeholder="เช่น ขอลองตัวอย่างก่อน">
+<button id="save">บันทึกลงตาราง</button><p id="msg" role="status"></p></section></form>
+<section class="sh" id="sheet"><h2>ตารางข้อมูล (จำลอง Google Sheets)</h2><div class="x"><table><thead><tr><th>เวลา</th><th>ร้านค้า</th><th>ประเภท</th><th>กก./เดือน</th><th>เสนอ</th><th>สถานะ</th><th>เหตุผล</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+<p class="n">เวอร์ชันสาธิต ร้านในตารางเป็นร้านสมมติ รีเฟรชหน้าแล้วข้อมูลจะเริ่มใหม่</p>
+<script>
+{
+const $=i=>document.getElementById(i),G={type:['ร้านข้าวแกง','ร้านอาหารตามสั่ง','ร้านข้าวมันไก่','ร้านอาหารอีสาน'],offer:['ข้าวหอมมะลิ','ข้าวหอม','ข้าวหอมผสม','ข้าวเหนียว'],status:['Hot','Warm','Cold']},pick={};
+let rows=[['09:40','ร้านตัวอย่าง ข้าวแกง','ร้านข้าวแกง',180,'ข้าวหอมผสม','Hot','ขอใบเสนอราคา'],['10:15','ร้านตัวอย่าง ข้าวมันไก่','ร้านข้าวมันไก่',240,'ข้าวหอมมะลิ','Warm','ขอลองหุงก่อน']],n=0;
+const hm=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+const groups=()=>document.querySelectorAll('.ch').forEach(d=>{d.innerHTML=G[d.dataset.g].map(v=>`<button type="button" aria-pressed="${pick[d.dataset.g]===v}">${v}</button>`).join('')});
+const draw=()=>{$('tb').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');r.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v||'-';if(i===5)td.className='s '+(v||'');tr.append(td)});return tr}));$('cnt').textContent=`บันทึกแล้ว ${n} ร้าน`};
+$('day').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.addEventListener('click',e=>{const b=e.target.closest('.ch button');if(!b)return;const g=b.parentNode.dataset.g;pick[g]=pick[g]===b.textContent?undefined:b.textContent;for(const k of b.parentNode.children)k.setAttribute('aria-pressed',k.textContent===pick[g])});
+$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;$('im').src=URL.createObjectURL(f);$('im').hidden=$('st').hidden=false;$('pt').hidden=true;$('st').textContent=new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})};
+$('f').onsubmit=e=>{e.preventDefault();const m=$('msg'),nm=$('nm').value.trim();if(!nm){m.className='e';m.textContent='กรุณาใส่ชื่อร้านค้าก่อนบันทึก';$('nm').focus();return}
+ rows.unshift([hm(),nm,pick.type,$('kg').value,pick.offer,pick.status,$('why').value.trim()]);n++;draw();$('f').reset();for(const k in pick)delete pick[k];groups();$('im').hidden=$('st').hidden=true;$('pt').hidden=false;m.className='';m.textContent=`บันทึก "${nm}" แล้ว ดูในตารางด้านล่าง`;$('sheet').scrollIntoView({block:'end'})};
+groups();draw();
+}
+</script></body></html>

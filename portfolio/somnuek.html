@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somnuek GO สาธิต</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--g:#ebc650;--c:#2b2120}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:dark;margin:0;background:#171211;color:#f8f0ea;font:17px/1.5 Sarabun,Tahoma,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(90deg,#b3122a,#7f0d1e);border-bottom:2px solid #c9a227;padding:12px 16px}h1{font:600 21px Prompt,sans-serif;margin:0}
+main{padding:16px}h2{font:600 21px/1.4 Prompt,sans-serif;margin:0 0 4px}p{margin:0}.m{color:#c9b9b2;font-size:15px}
+#pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+#pick button{background:#fff;color:#1f1a19;border:0;border-radius:16px;padding:8px;font:600 14px/1.3 Sarabun,sans-serif;cursor:pointer}#pick img{width:100%;height:112px;object-fit:contain;display:block;margin-bottom:4px}
+.scan{position:relative;width:200px;height:250px;margin:40px auto 20px;background:#fff;border-radius:18px;overflow:hidden;border:3px solid var(--g)}.scan img{width:100%;height:100%;object-fit:contain}.scan i{position:absolute;left:0;right:0;height:4px;background:#ff3049;box-shadow:0 0 18px 6px #ff304988;animation:s 1.1s ease-in-out infinite alternate}@keyframes s{from{top:4%}to{top:94%}}
+.vs{display:grid;grid-template-columns:1fr 1fr;background:var(--c);border-radius:18px 18px 0 0;text-align:center;margin-top:14px}.vs>div{padding:14px 10px}.vs>div+div{border-left:1px solid #4a3b38}.vs img,.bag{width:120px;height:140px;object-fit:contain;background:#fff;border-radius:14px;margin:8px auto;display:block}.bag{display:grid;place-items:center;background:#46507a;color:#fff;font-weight:700;padding:8px}
+.pill{display:inline-block;border-radius:20px;padding:2px 14px;background:#f5e6b8;color:#3e3208;font-weight:700;font-size:15px}.pill.o{background:#120d0c;color:#eee}
+.pr{font:700 28px Prompt,sans-serif}.res{padding:12px;text-align:center;font:600 20px Prompt,sans-serif;background:#1d3a26;color:#7be39b}.res.h{background:#43300f;color:#ffc56b}
+.say{background:#453617;border-left:5px solid var(--g);border-radius:0 0 18px 18px;padding:14px 16px;color:#ffe9a8;font-weight:600}
+label{display:block;font-weight:600;margin:16px 0 6px}input{width:100%;min-height:48px;border-radius:12px;border:1px solid #65524d;background:#211918;color:inherit;font:inherit;padding:8px 12px}
+.b{width:100%;min-height:52px;border:0;border-radius:14px;background:#b3122a;color:#fff;font:600 17px Prompt,sans-serif;margin-top:12px;cursor:pointer}.b.s{background:none;border:1px solid #826b65}
+#log{list-style:none;margin:16px 0 0;padding:0}#log li{background:var(--c);border-radius:12px;padding:10px 14px;margin-top:8px}#msg{color:#7be39b;font-weight:700;margin-top:10px;min-height:26px}
+:focus-visible{outline:3px solid #6cb6ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.scan i{animation:none;top:50%}}
+</style></head><body>
+<header><h1>Somnuek GO Price</h1></header>
+<main>
+<section id="a"><h2>แตะถุงข้าวเพื่อจำลองการสแกน</h2><p class="m">แอปจริงใช้กล้องมือถือถ่ายหน้าถุง ส่วนหน้านี้ให้เลือกรูปแทน</p><div id="pick"></div></section>
+<section id="s" hidden><div class="scan"><img id="si" alt=""><i></i></div><p style="text-align:center" role="status">กำลังวิเคราะห์ถุงข้าว…</p></section>
+<section id="r" hidden><h2 id="rh" tabindex="-1"></h2><p class="m">ราคาและคู่แข่งเป็นข้อมูลสมมติ แก้ราคาคู่แข่งได้ด้านล่าง</p>
+<div class="vs"><div><span class="pill">ของเรา</span><img id="ri" alt=""><b id="rn"></b><div class="pr" id="p1"></div><span class="m" id="k1"></span></div><div><span class="pill o">คู่แข่ง</span><div class="bag">แบรนด์ตัวอย่าง</div><b id="on"></b><div class="pr" id="p2"></div><span class="m" id="k2"></span></div></div>
+<div class="res" id="df" role="status"></div><div class="say"><span class="m">จุดขายของเรา</span><br><span id="say"></span></div>
+<label for="cp">ราคาคู่แข่งที่เจอหน้าร้าน (บาทต่อถุง 5 กก.)</label><input id="cp" type="number" min="1" max="9999" inputmode="decimal">
+<label for="sh">ชื่อร้านที่เข้าพบ</label><input id="sh" maxlength="60" placeholder="เช่น ร้านตัวอย่าง A">
+<button class="b" id="sv">บันทึกลง Somnuek GO</button><button class="b s" id="bk">สแกนถุงอื่น</button><p id="msg" role="status"></p></section>
+<ul id="log" aria-label="รายการที่บันทึก"></ul>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),P=[
+['chatra-blackpink','ฉัตร Black Pink','หอมมะลิ','ข้าวหอมมะลิแท้ 100% ผ่านการตรวจสอบ DNA อร่อยระดับ 5 ดาว',200,205],
+['chatra-hommali-mai','ฉัตรหอมมะลิใหม่','หอมมะลิใหม่','เก็บรักษาที่ 15°C หอม นุ่ม สดใหม่ได้ตลอดปี',220,215],
+['chatra-thong','ฉัตรทอง','หอมมะลิ','ข้าวขาวหอมมะลิ 100%',230,235],
+['chatra-light','ฉัตรไลท์','ข้าว กข43','ข้าว กข43 หอม นุ่ม อร่อย',180,190],
+['chatra-som','ฉัตรส้ม','ข้าวหอมผสม','หุงง่าย คุ้มค่า',140,135],
+['chatra-ubon','ฉัตรอุบล','ข้าวหอม','หอมเฟิร์ม 100% หุงขึ้นหม้อ อร่อยโดนใจ',150,155],
+['chatra-phet','ฉัตรเพชร','ข้าวหอมคัดพิเศษ','หอมนุ่มละมุน เมล็ดขาว หุงสวย',145,150],
+['ranjuan','รัญจวน','ข้าวเหนียว','เหนียวนุ่มระดับพรีเมียม ขาว นุ่มนาน',170,165],
+['chatra-sticky-pink','ข้าวเหนียวตราฉัตร','ข้าวเหนียว','หอม เหนียว นุ่ม เมล็ดสวย คุ้มค่า',160,160]];
+let c,tm;const f=n=>n.toLocaleString('th-TH',{maximumFractionDigits:2}),view=v=>{for(const i of['a','s','r'])$(i).hidden=i!==v;scrollTo(0,0)};
+$('pick').innerHTML=P.map((p,i)=>`<button data-i="${i}"><img src="bags/${p[0]}.jpg" alt="">${p[1]}</button>`).join('');
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;c=P[b.dataset.i];$('si').src=$('ri').src=`bags/${c[0]}.jpg`;view('s');clearTimeout(tm);tm=setTimeout(()=>{$('rh').textContent='พบสินค้า: '+c[1];$('rn').textContent=c[1];$('on').textContent=c[2]+' 5 กก.';$('p1').textContent='฿'+f(c[4]);$('k1').textContent=f(c[4]/5)+' บาทต่อ กก.';$('say').textContent=c[3];$('cp').value=c[5];$('msg').textContent='';calc();view('r');$('rh').focus()},1500)};
+function calc(){const q=+$('cp').value,ok=q>0,d=q-c[4];$('p2').textContent=ok?'฿'+f(q):'-';$('k2').textContent=ok?f(q/5)+' บาทต่อ กก.':'';$('df').className='res'+(ok&&d<0?' h':'');$('df').textContent=!ok?'ใส่ราคาคู่แข่งเพื่อเทียบ':d>0?`เราถูกกว่า ${f(d)} บาทต่อถุง`:d<0?`เราแพงกว่า ${f(-d)} บาทต่อถุง`:'ราคาเท่ากัน'}
+$('cp').oninput=calc;$('bk').onclick=()=>view('a');
+$('sv').onclick=()=>{const s=$('sh').value.trim()||'ร้านตัวอย่าง',li=document.createElement('li');li.textContent=`${s}: ${c[1]} · ${$('df').textContent}`;$('log').prepend(li);$('msg').textContent='บันทึกแล้ว ดูรายการด้านล่าง';$('sh').value=''};
+}
+</script></body></html>
