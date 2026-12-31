@@ -38,6 +38,18 @@ header h1{font-size:clamp(32px,5.4vw,52px)}header p{max-width:36em;margin-top:12
 <li>Makro Chat Price เป็นแอปจริง ดึงราคาจากเว็บสาธารณะทุกเช้า ส่วน Lotus Price ใช้ราคา ณ วันที่ 31 ธันวาคม 2569</li>
 <li>Makro Log และ Somnuek GO ทำหน้าจอขึ้นใหม่แบบย่อเพื่อสาธิต โดยใช้ร้านค้า คู่แข่ง และราคาสมมติ</li></ul></section></main>
 <style>
+#nongchat{background:var(--gold);color:#2b2110;padding:48px 0 52px}#nongchat .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
+#nongchat h2{font-size:clamp(30px,4.4vw,44px)}#nongchat p{margin-top:10px;max-width:34em}
+#big{display:block;height:min(420px,64vw);width:100%;object-fit:contain}
+#pose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+#pose button{background:#fffdfb;color:#2b2110;padding:10px 4px 6px;font-size:15px;border:3px solid transparent}#pose button[aria-pressed=true]{border-color:var(--rose)}
+#pose img{display:block;width:100%;height:84px;object-fit:contain;margin-bottom:4px}
+@media(max-width:700px){#nongchat .in{grid-template-columns:minmax(0,1fr);gap:16px}#pose img{height:62px}#pose button{font-size:14px}}
+</style>
+<section id="nongchat"><div class="in"><img id="big" src="nong/wave.png" alt="น้องฉัตร มาสคอตเมล็ดข้าว ท่าทักทาย"><div>
+<h2>น้องฉัตร</h2><p>มาสคอตเมล็ดข้าวที่สร้างด้วย AI ใช้เป็นพิธีกรในคลิปแนะนำ Makro Chat Price ให้คนดูเข้าใจงานได้ง่าย เสียงพากย์บันทึกเอง แล้วแปลงเป็นเสียงตัวละคร</p>
+<div id="pose" role="group" aria-label="เลือกท่าของน้องฉัตร"></div></div></div></section>
+<style>
 #tool{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;z-index:9}
 #tool .bar{display:flex;align-items:center;gap:12px;padding:8px 14px;color:#fff}
 #tool .bar b{flex:1;font-size:17px;line-height:1.3}#tool .bar button{background:var(--gold);color:#2b2110;min-height:44px;padding:6px 16px}
@@ -57,6 +69,9 @@ $('list').innerHTML=T.map(t=>`<article class="c" style="--k:${t[5]}"><div class=
 function show(){const t=T.find(t=>t[0]===location.hash.slice(1));$('tool').hidden=!t;document.body.style.overflow=t?'hidden':'';
  if(t){$('tt').textContent=t[1]+(t[0]==='chat'?' (แอปจริง)':' (สาธิต)');$('tool').classList.toggle('wide',t[0]==='chat');if($('fr').dataset.t!==t[0]){$('fr').src=t[0]==='chat'?'../index.html':t[0]+'.html';$('fr').dataset.t=t[0]}$('x').focus();last=t[0]}else if(last)$('go-'+last).focus()}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.t});
+ const N=[['wave','ทักทาย'],['point','แนะนำ'],['think','ครุ่นคิด'],['idea','มั่นใจ'],['oh','สงสัย'],['shock','ตกใจ'],['wow','ว้าว'],['cheer','ดีใจ']];
+$('pose').innerHTML=N.map((n,i)=>`<button data-i="${i}" aria-pressed="${!i}"><img src="nong/${n[0]}.png" alt="">${n[1]}</button>`).join('');
+$('pose').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=N[b.dataset.i];$('big').src=`nong/${n[0]}.png`;$('big').alt='น้องฉัตร มาสคอตเมล็ดข้าว ท่า'+n[1];for(const x of $('pose').children)x.setAttribute('aria-pressed',x===b)});
 const close=()=>{location.hash='top'};$('x').onclick=close;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tool').hidden)close()});
 addEventListener('hashchange',show);show();
